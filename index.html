@@ -1,0 +1,3048 @@
+﻿<!DOCTYPE html>
+<html lang="pt-BR">
+
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>SGC – Gestão da Capoeira | ACCAM</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+        }
+
+        /* ==================== TEMA UNIFICADO (IGUAL TELA DE LOGIN) ==================== */
+        :root {
+            --brand-blue: #2050A0;
+            --brand-blue-dark: #184898;
+            --brand-green: #10B048;
+            --brand-green-dark: #0d8f39;
+            --brand-yellow: #F8E800;
+        }
+
+        body {
+            background: linear-gradient(135deg, #eef4ff 0%, #f7fbe8 50%, #eaf8ef 100%) !important;
+            background-attachment: fixed !important;
+        }
+
+        #app-screen {
+            min-height: 100vh;
+            padding: 1rem;
+            gap: 1rem;
+            background:
+                radial-gradient(circle at 10% 10%, rgba(32, 80, 160, .10), transparent 30%),
+                radial-gradient(circle at 90% 30%, rgba(16, 176, 72, .08), transparent 30%),
+                radial-gradient(circle at 50% 90%, rgba(248, 232, 0, .10), transparent 35%) !important;
+        }
+
+        #app-screen > aside {
+            background: linear-gradient(160deg, var(--brand-blue) 0%, var(--brand-blue-dark) 45%, var(--brand-green) 100%) !important;
+            color: #fff !important;
+            border-radius: 24px !important;
+            border: 1px solid rgba(255, 255, 255, .18) !important;
+            box-shadow: 0 24px 60px -24px rgba(32, 80, 160, .55) !important;
+            overflow: hidden;
+            position: relative;
+        }
+
+        #app-screen > aside::before {
+            content: "";
+            position: absolute;
+            inset: 0;
+            pointer-events: none;
+            opacity: .15;
+            background-image: radial-gradient(circle at 1px 1px, #fff 1px, transparent 0);
+            background-size: 22px 22px;
+        }
+
+        #app-screen > aside > div {
+            position: relative;
+            z-index: 1;
+        }
+
+        #app-screen > aside .border-b,
+        #app-screen > aside .border-t {
+            border-color: rgba(255, 255, 255, .15) !important;
+        }
+
+        #app-screen > aside .text-amber-400 {
+            color: var(--brand-yellow) !important;
+        }
+
+        #app-screen > aside nav .nav-item {
+            border-radius: 12px !important;
+            color: rgba(255, 255, 255, .85) !important;
+            font-weight: 600 !important;
+            transition: all .2s ease !important;
+        }
+
+        #app-screen > aside nav .nav-item:hover {
+            background: rgba(255, 255, 255, .12) !important;
+            color: #fff !important;
+        }
+
+        #app-screen > aside nav .nav-item.bg-amber-600 {
+            background: #fff !important;
+            color: var(--brand-blue) !important;
+            box-shadow: 0 10px 24px -10px rgba(0, 0, 0, .45) !important;
+        }
+
+        #app-screen > aside > div:last-child {
+            background: rgba(255, 255, 255, .10) !important;
+            border: 1px solid rgba(255, 255, 255, .15) !important;
+            border-radius: 16px !important;
+            margin: 0 12px 12px !important;
+            padding: 14px !important;
+        }
+
+        #app-screen > aside button {
+            background: rgba(255, 255, 255, .14) !important;
+            color: #fff !important;
+            border-radius: 10px !important;
+        }
+
+        #user-avatar {
+            background: linear-gradient(135deg, var(--brand-yellow), #fff) !important;
+            color: var(--brand-blue) !important;
+        }
+
+        #app-screen > main {
+            background: rgba(255, 255, 255, .92) !important;
+            backdrop-filter: blur(14px);
+            border-radius: 24px !important;
+            border: 1px solid rgba(255, 255, 255, .95) !important;
+            box-shadow: 0 24px 60px -24px rgba(32, 80, 160, .20) !important;
+            padding: 1.5rem !important;
+        }
+
+        @media (min-width: 768px) {
+            #app-screen > main {
+                padding: 2rem !important;
+            }
+        }
+
+        #app-screen main .bg-white {
+            border-radius: 20px !important;
+            border-color: rgba(32, 80, 160, .10) !important;
+            box-shadow: 0 12px 30px -18px rgba(32, 80, 160, .25) !important;
+        }
+
+        #app-screen main h1,
+        #app-screen main .text-slate-900 {
+            color: #173a7a !important;
+            letter-spacing: -.02em;
+        }
+
+        #app-screen button.bg-amber-600,
+        #app-screen button.bg-amber-700,
+        #app-screen button.bg-slate-800,
+        #app-screen button.bg-slate-900 {
+            background: linear-gradient(90deg, var(--brand-blue), var(--brand-green)) !important;
+            color: #fff !important;
+            border-radius: 12px !important;
+            box-shadow: 0 10px 24px -10px rgba(32, 80, 160, .55) !important;
+        }
+
+        #app-screen button:disabled {
+            opacity: .5 !important;
+            cursor: not-allowed !important;
+        }
+
+        #app-screen button.bg-amber-600:hover,
+        #app-screen button.bg-slate-800:hover {
+            background: linear-gradient(90deg, var(--brand-blue-dark), var(--brand-green-dark)) !important;
+        }
+
+        #app-screen .text-amber-600,
+        #app-screen .text-amber-700,
+        #app-screen .text-amber-800 {
+            color: var(--brand-blue) !important;
+        }
+
+        #app-screen .bg-amber-100 {
+            background-color: rgba(248, 232, 0, .22) !important;
+            color: var(--brand-blue) !important;
+        }
+
+        #app-screen .border-amber-200 {
+            border-color: rgba(248, 232, 0, .45) !important;
+        }
+
+        #app-screen input:focus,
+        #app-screen select:focus,
+        #app-screen textarea:focus {
+            outline: none !important;
+            border-color: var(--brand-blue) !important;
+            box-shadow: 0 0 0 4px rgba(32, 80, 160, .10) !important;
+        }
+
+        /* ==================== METEOROS SUTIS (DECORATIVOS) ==================== */
+        .meteor-layer {
+            position: absolute;
+            inset: 0;
+            overflow: hidden;
+            pointer-events: none !important;
+            z-index: 0;
+        }
+
+        .meteor {
+            position: absolute;
+            display: block;
+            width: 130px;
+            height: 1.5px;
+            border-radius: 999px;
+            background: linear-gradient(90deg, transparent, currentColor);
+            opacity: 0;
+            pointer-events: none !important;
+            animation-name: meteorFly;
+            animation-timing-function: linear;
+            animation-iteration-count: infinite;
+        }
+
+        .meteor::after {
+            content: "";
+            position: absolute;
+            right: 0;
+            top: 50%;
+            width: 4px;
+            height: 4px;
+            border-radius: 50%;
+            background: #fff;
+            box-shadow: 0 0 8px 2px currentColor;
+            transform: translateY(-50%);
+        }
+
+        @keyframes meteorFly {
+            0% {
+                opacity: 0;
+                transform: translate3d(0, 0, 0) rotate(-32deg);
+            }
+            6% {
+                opacity: .6;
+            }
+            18%, 100% {
+                opacity: 0;
+                transform: translate3d(-360px, 225px, 0) rotate(-32deg);
+            }
+        }
+
+        .meteor-1 { top: -6%; left: 78%; color: rgba(248, 232, 0, .65); animation-duration: 12s; animation-delay: 0s; }
+        .meteor-2 { top: 12%; left: 96%; color: rgba(150, 190, 255, .55); animation-duration: 15s; animation-delay: 5s; }
+        .meteor-3 { top: -12%; left: 46%; color: rgba(120, 225, 165, .5); animation-duration: 17s; animation-delay: 9s; }
+        .meteor-4 { top: 30%; left: 88%; width: 90px; color: rgba(248, 232, 0, .45); animation-duration: 19s; animation-delay: 13s; }
+
+        #app-screen {
+            position: relative !important;
+        }
+
+        #app-screen > aside,
+        #app-screen > main {
+            z-index: 1;
+        }
+
+        /* ==================== ANIMAÇÕES SUTIS ==================== */
+        @keyframes tabEnter {
+            from { opacity: 0; transform: translateY(8px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        #app-screen main > section:not(.hidden) {
+            animation: tabEnter .26s ease-out both;
+        }
+
+        @keyframes statPop {
+            0% { transform: scale(.86); opacity: .45; }
+            60% { transform: scale(1.06); opacity: 1; }
+            100% { transform: scale(1); opacity: 1; }
+        }
+
+        .stat-animate {
+            display: inline-block;
+            animation: statPop .45s cubic-bezier(.2, .8, .3, 1.2) both;
+        }
+
+        #app-screen button:not(:disabled) {
+            transition: transform .16s ease, box-shadow .16s ease, background .2s ease, color .2s ease;
+        }
+
+        #app-screen button:not(:disabled):hover {
+            transform: translateY(-2px);
+            box-shadow: 0 12px 22px -12px rgba(32, 80, 160, .5) !important;
+        }
+
+        #app-screen button:not(:disabled):active {
+            transform: translateY(0) scale(.97);
+        }
+
+        #app-screen main .bg-white.rounded-xl {
+            transition: transform .2s ease, box-shadow .2s ease, border-color .2s ease;
+        }
+
+        #app-screen main .bg-white.rounded-xl:hover {
+            transform: translateY(-2px);
+            border-color: rgba(32, 80, 160, .25) !important;
+            box-shadow: 0 18px 36px -20px rgba(32, 80, 160, .35) !important;
+        }
+
+        @media (prefers-reduced-motion: reduce) {
+            *, *::before, *::after {
+                animation-duration: .01ms !important;
+                animation-iteration-count: 1 !important;
+                transition-duration: .01ms !important;
+                scroll-behavior: auto !important;
+            }
+        }
+
+        @media print {
+
+            aside,
+            .no-print {
+                display: none !important;
+            }
+
+            main {
+                padding: 0 !important;
+                overflow: visible !important;
+            }
+
+            #app-screen {
+                padding: 0 !important;
+                background: #fff !important;
+            }
+
+            #app-screen > main {
+                padding: 0 !important;
+                background: #fff !important;
+                box-shadow: none !important;
+                border: 0 !important;
+                border-radius: 0 !important;
+            }
+
+            body {
+                background: #fff !important;
+            }
+
+            .print-only {
+                display: block !important;
+            }
+
+            #app-screen main > section:not(.hidden) {
+                animation: none !important;
+            }
+
+            .meteor-layer {
+                display: none !important;
+            }
+
+            #app-screen button,
+            #app-screen main .bg-white.rounded-xl {
+                transform: none !important;
+                box-shadow: none !important;
+                transition: none !important;
+            }
+        }
+    </style>
+</head>
+
+<body class="bg-slate-100 text-slate-800 min-h-screen">
+
+    <!-- ==================== TELA DE LOGIN ==================== -->
+    <div id="login-screen"
+        class="min-h-screen flex items-center justify-center p-4 sm:p-6 bg-gradient-to-br from-[#2050A0]/[0.06] via-[#F8E800]/[0.07] to-[#10B048]/[0.06]">
+        <div class="absolute inset-0 overflow-hidden pointer-events-none">
+            <div class="absolute -top-24 -left-24 w-72 h-72 bg-[#2050A0]/10 rounded-full blur-3xl"></div>
+            <div class="absolute top-1/3 -right-16 w-80 h-80 bg-[#10B048]/10 rounded-full blur-3xl"></div>
+            <div class="absolute bottom-0 left-1/3 w-72 h-72 bg-[#F8E800]/15 rounded-full blur-3xl"></div>
+            <div class="meteor-layer" aria-hidden="true">
+                <span class="meteor meteor-1"></span>
+                <span class="meteor meteor-2"></span>
+                <span class="meteor meteor-3"></span>
+                <span class="meteor meteor-4"></span>
+            </div>
+        </div>
+
+        <div
+            class="relative w-full max-w-5xl grid md:grid-cols-2 bg-white/90 backdrop-blur-sm rounded-3xl shadow-xl shadow-[#2050A0]/10 border border-white overflow-hidden">
+            <!-- Painel visual -->
+            <div
+                class="hidden md:flex flex-col justify-between p-10 bg-gradient-to-br from-[#2050A0] via-[#184898] to-[#10B048] text-white relative overflow-hidden">
+                <div class="absolute inset-0 opacity-15"
+                    style="background-image: radial-gradient(circle at 1px 1px, white 1px, transparent 0); background-size: 22px 22px;">
+                </div>
+                <div class="absolute -bottom-16 -right-10 w-56 h-56 bg-[#F8E800]/20 rounded-full blur-2xl"></div>
+                <div class="absolute top-10 right-10 w-24 h-24 bg-[#2050A0]/15 rounded-full blur-xl"></div>
+                <div class="absolute top-1/2 -left-10 w-32 h-32 bg-rose-300/15 rounded-full blur-2xl"></div>
+
+                <div class="relative">
+                    <div
+                        class="inline-flex items-center gap-2 px-3 py-1.5 rounded-full bg-white/15 border border-white/20 text-xs font-medium tracking-wide">
+                        <span class="w-2 h-2 rounded-full bg-[#F8E800]"></span>
+                        Plataforma de gestão
+                    </div>
+                    <div class="mt-8 flex items-center gap-4">
+                        <div
+                            class="w-20 h-20 bg-white rounded-2xl p-1.5 shadow-lg shadow-black/10 ring-4 ring-white/20 flex-shrink-0">
+                            <img src="logos.jpg" alt="Logo SGC Capoeira"
+                                class="w-full h-full object-contain rounded-xl" />
+                        </div>
+                        <div>
+                            <p class="text-xs font-semibold uppercase tracking-[0.2em] text-white/75">ACCAM</p>
+                            <h1 class="mt-1 text-2xl font-bold leading-tight tracking-tight">SGC – Gestão da Capoeira
+                            </h1>
+                        </div>
+                    </div>
+                    <p class="mt-6 text-white/85 text-base leading-relaxed max-w-sm">
+                        Organização moderna para a Associação Cultural de Capoeira Arte e Movimento.
+                    </p>
+                </div>
+
+                <div class="relative mt-10 space-y-3">
+                    <div class="flex items-center gap-3 text-sm text-white/90">
+                        <div
+                            class="w-9 h-9 rounded-xl bg-white flex items-center justify-center p-1.5 flex-shrink-0 shadow-sm">
+                            <img src="iconecapoeira.png" alt="Ícone de Turmas" class="w-full h-full object-contain" />
+                        </div>
+                        <span>Turmas, alunos e frequência em um só lugar</span>
+                    </div>
+                    <div class="flex items-center gap-3 text-sm text-white/90">
+                        <div
+                            class="w-9 h-9 rounded-xl bg-white flex items-center justify-center p-1.5 flex-shrink-0 shadow-sm">
+                            <img src="cordabranca.png" alt="Corda branca - Graduações"
+                                class="w-full h-full object-contain" />
+                        </div>
+                        <span>Acompanhamento de graduações com clareza</span>
+                    </div>
+                    <div class="flex items-center gap-3 text-sm text-white/90">
+                        <div
+                            class="w-9 h-9 rounded-xl bg-white flex items-center justify-center p-1.5 flex-shrink-0 shadow-sm">
+                            <img src="cadeado.jpg" alt="Cadeado - Acesso seguro"
+                                class="w-full h-full object-contain rounded-lg" />
+                        </div>
+                        <span>Acesso seguro para a equipe da ACCAM</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Painel de acesso -->
+            <div class="p-6 sm:p-10 flex flex-col justify-center">
+                <div class="md:hidden mb-8">
+                    <div
+                        class="inline-flex items-center gap-2 px-3 py-1.5 rounded-full bg-[#2050A0]/10 border border-[#2050A0]/20 text-[#2050A0] text-xs font-medium">
+                        <span class="w-2 h-2 rounded-full bg-[#F8E800]"></span>
+                        ACCAM
+                    </div>
+                    <div class="mt-4 flex items-center gap-3">
+                        <div
+                            class="w-14 h-14 bg-white rounded-2xl p-1.5 shadow-md ring-4 ring-[#2050A0]/10 flex-shrink-0">
+                            <img src="logos.jpg" alt="Logo SGC Capoeira"
+                                class="w-full h-full object-contain rounded-xl" />
+                        </div>
+                        <div>
+                            <h1 class="text-xl font-bold text-slate-900 tracking-tight">SGC – Gestão da Capoeira</h1>
+                            <p class="text-sm text-slate-500">Acesso ao sistema</p>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="mb-8">
+                    <p class="text-sm font-semibold text-[#2050A0] mb-2">Bem-vindo(a) de volta</p>
+                    <h2 class="text-2xl sm:text-3xl font-bold text-slate-900 tracking-tight">Entre na sua conta</h2>
+                    <p class="mt-2 text-sm text-slate-500 leading-relaxed">Use seu e-mail e senha para acessar o painel
+                        da academia.</p>
+                </div>
+
+                <div id="config-box" class="mb-6 rounded-2xl border border-[#F8E800]/60 bg-[#F8E800]/10 p-4 space-y-3">
+                    <div class="flex items-center justify-between gap-3">
+                        <div class="flex items-center gap-2">
+                            <span
+                                class="w-8 h-8 rounded-lg bg-[#F8E800]/40 text-[#2050A0] flex items-center justify-center text-sm">⚙️</span>
+                            <div>
+                                <p class="text-xs font-semibold text-slate-800">Configuração inicial</p>
+                                <p class="text-[11px] text-slate-500">Necessária apenas na primeira vez</p>
+                            </div>
+                        </div>
+                        <span id="key-status-badge"
+                            class="text-[11px] font-semibold px-2.5 py-1 rounded-full bg-[#F8E800]/40 text-[#2050A0] border border-[#F8E800]/60">Pendente</span>
+                    </div>
+                    <p class="text-xs text-slate-600 leading-relaxed">
+                        Cole a chave pública do Supabase (<strong class="text-slate-700">sb_publishable_...</strong>).
+                        Ela ficará salva neste navegador.
+                    </p>
+                    <div class="flex flex-col sm:flex-row gap-2">
+                        <input type="text" id="api-key-input" placeholder="sb_publishable_..."
+                            class="flex-1 px-3.5 py-2.5 rounded-xl border border-[#F8E800]/50 bg-white text-xs font-mono text-slate-700 placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-[#2050A0]/20 focus:border-[#2050A0] transition" />
+                        <button type="button" onclick="saveApiKey()"
+                            class="bg-slate-800 hover:bg-slate-900 text-white text-xs font-semibold px-4 py-2.5 rounded-xl transition cursor-pointer shadow-sm">
+                            Salvar chave
+                        </button>
+                    </div>
+                </div>
+
+                <form id="login-form" class="space-y-5">
+                    <div>
+                        <label for="email" class="block text-sm font-medium text-slate-700 mb-1.5">E-mail de
+                            acesso</label>
+                        <div class="relative">
+                            <span class="absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400 text-sm">@</span>
+                            <input type="email" id="email" required value="marceloprofessorbra@gmail.com"
+                                class="w-full pl-10 pr-4 py-3 rounded-xl border border-slate-200 bg-slate-50/50 text-sm text-slate-800 placeholder:text-slate-400 focus:outline-none focus:ring-4 focus:ring-[#2050A0]/10 focus:border-[#2050A0] focus:bg-white transition"
+                                placeholder="seu@email.com" />
+                        </div>
+                    </div>
+
+                    <div>
+                        <label for="password" class="block text-sm font-medium text-slate-700 mb-1.5">Senha</label>
+                        <div class="relative">
+                            <span class="absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400 text-sm">🔑</span>
+                            <input type="password" id="password" required
+                                class="w-full pl-10 pr-4 py-3 rounded-xl border border-slate-200 bg-slate-50/50 text-sm text-slate-800 placeholder:text-slate-400 focus:outline-none focus:ring-4 focus:ring-[#2050A0]/10 focus:border-[#2050A0] focus:bg-white transition"
+                                placeholder="Digite sua senha" />
+                        </div>
+                    </div>
+
+                    <div id="login-error"
+                        class="hidden bg-rose-50 border border-rose-200 text-rose-700 text-sm px-4 py-3 rounded-xl">
+                    </div>
+
+                    <button type="submit" id="login-btn"
+                        class="w-full bg-gradient-to-r from-[#2050A0] to-[#10B048] hover:from-[#184898] hover:to-[#0d8f39] text-white font-semibold py-3 rounded-xl transition-all shadow-lg shadow-[#2050A0]/25 hover:shadow-[#2050A0]/40 cursor-pointer">
+                        Entrar no sistema
+                    </button>
+
+                    <button type="button" onclick="enterPreviewMode()"
+                        class="w-full border border-[#2050A0]/20 text-[#2050A0] text-sm font-medium py-2.5 rounded-xl hover:bg-[#2050A0]/5 transition cursor-pointer">
+                        Entrar em modo de edição (pular login)
+                    </button>
+
+                    <div class="flex items-center justify-between gap-4 pt-1">
+                        <p class="text-xs text-slate-400">Ambiente seguro ACCAM</p>
+                        <button type="button" onclick="toggleConfigBox()"
+                            class="text-xs text-[#2050A0] hover:text-[#184898] font-medium underline underline-offset-2 cursor-pointer">
+                            Configurar conexão
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+    <!-- ==================== SISTEMA PRINCIPAL ==================== -->
+    <div id="app-screen" class="hidden min-h-screen flex flex-col md:flex-row">
+
+                    <div class="meteor-layer" aria-hidden="true">
+                        <span class="meteor meteor-1"></span>
+                        <span class="meteor meteor-2"></span>
+                        <span class="meteor meteor-3"></span>
+                        <span class="meteor meteor-4"></span>
+                    </div>
+
+        <!-- Menu Lateral -->
+        <aside class="bg-slate-900 text-white w-full md:w-64 flex-shrink-0 flex flex-col justify-between">
+            <div>
+                <div class="p-5 border-b border-slate-800 flex items-center justify-between md:block">
+                    <div>
+                        <div class="w-12 h-12 bg-white rounded-2xl p-1.5 shadow-lg ring-4 ring-white/20 mb-3">
+                            <img src="logos.jpg" alt="Logo SGC Capoeira" class="w-full h-full object-contain rounded-xl" />
+                        </div>
+                        <span class="text-xs font-semibold uppercase tracking-wider text-amber-400">SGC Capoeira</span>
+                        <h2 id="academy-name" class="text-sm font-bold text-white mt-0.5 leading-snug">Carregando
+                            academia...</h2>
+                    </div>
+                    <button id="logout-btn-mobile"
+                        class="md:hidden text-xs bg-slate-800 px-3 py-1.5 rounded text-slate-300">Sair</button>
+                </div>
+
+                <nav class="p-3 flex md:flex-col gap-1 overflow-x-auto">
+                    <button onclick="showTab('dashboard')" id="nav-dashboard"
+                        class="nav-item flex items-center gap-2.5 px-3 py-2.5 rounded-lg text-sm font-medium bg-amber-600 text-white whitespace-nowrap cursor-pointer">
+                        <img width="94" height="94" src="https://img.icons8.com/3d-fluency/94/positive-dynamic--v2.png" alt="Visão Geral" class="w-5 h-5 object-contain flex-shrink-0" /> Visão Geral
+                    </button>
+                    <button onclick="showTab('turmas')" id="nav-turmas"
+                        class="nav-item flex items-center gap-2.5 px-3 py-2.5 rounded-lg text-sm font-medium text-slate-300 hover:bg-slate-800 whitespace-nowrap cursor-pointer">
+                        <span>🥋</span> Turmas & Horários
+                    </button>
+                    <button onclick="showTab('alunos')" id="nav-alunos"
+                        class="nav-item flex items-center gap-2.5 px-3 py-2.5 rounded-lg text-sm font-medium text-slate-300 hover:bg-slate-800 whitespace-nowrap cursor-pointer">
+                        <span>👥</span> Alunos & Responsáveis
+                    </button>
+                    <button onclick="showTab('chamada')" id="nav-chamada"
+                        class="nav-item flex items-center gap-2.5 px-3 py-2.5 rounded-lg text-sm font-medium text-slate-300 hover:bg-slate-800 whitespace-nowrap cursor-pointer">
+                        <span>✅</span> Frequência
+                    </button>
+                    <button onclick="showTab('graduacoes')" id="nav-graduacoes"
+                        class="nav-item flex items-center gap-2.5 px-3 py-2.5 rounded-lg text-sm font-medium text-slate-300 hover:bg-slate-800 whitespace-nowrap cursor-pointer">
+                        <span>🎗️</span> Graduações (Cordas)
+                    </button>
+                    <button onclick="showTab('planos')" id="nav-planos"
+                        class="nav-item flex items-center gap-2.5 px-3 py-2.5 rounded-lg text-sm font-medium text-slate-300 hover:bg-slate-800 whitespace-nowrap cursor-pointer">
+                        <span>📋</span> Planos de Aula
+                    </button>
+                    <button onclick="showTab('admin')" id="nav-admin"
+                        class="nav-item hidden flex items-center gap-2.5 px-3 py-2.5 rounded-lg text-sm font-medium text-slate-300 hover:bg-slate-800 whitespace-nowrap cursor-pointer">
+                        <span>⚙️</span> Admin & Relatórios
+                    </button>
+                </nav>
+            </div>
+
+            <div class="hidden md:block p-4 border-t border-slate-800">
+                <div class="flex items-center gap-3 mb-3">
+                    <div class="w-9 h-9 rounded-full bg-amber-600 flex items-center justify-center font-bold text-sm"
+                        id="user-avatar">M</div>
+                    <div class="overflow-hidden">
+                        <p id="user-name" class="text-sm font-medium truncate">Marcelo</p>
+                        <p id="user-role" class="text-xs text-amber-400">Administrador</p>
+                    </div>
+                </div>
+                <button id="logout-btn"
+                    class="w-full text-xs bg-slate-800 hover:bg-slate-700 text-slate-300 py-2 rounded-lg transition cursor-pointer">
+                    Sair da conta
+                </button>
+            </div>
+        </aside>
+
+        <!-- Área de Conteúdo -->
+        <main class="flex-1 p-4 md:p-8 overflow-y-auto">
+
+            <!-- ==================== ABA 1: DASHBOARD ==================== -->
+            <section id="tab-dashboard" class="space-y-6">
+                <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2">
+                    <div>
+                        <h1 class="text-2xl font-bold text-slate-900">Painel Administrativo</h1>
+                        <p class="text-sm text-slate-500">Visão geral em tempo real da Associação Cultural de Capoeira
+                            Arte e Movimento.</p>
+                    </div>
+                    <span
+                        class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-medium bg-emerald-100 text-emerald-800 self-start">
+                        <span class="w-2 h-2 rounded-full bg-emerald-500"></span> Sistema Completo Online
+                    </span>
+                </div>
+
+                <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+                    <div class="bg-white p-5 rounded-xl border border-slate-200 shadow-sm">
+                        <p class="text-xs font-medium text-slate-500 uppercase">Alunos Ativos</p>
+                        <p id="stat-students" class="text-3xl font-bold text-slate-900 mt-1">-</p>
+                    </div>
+                    <div class="bg-white p-5 rounded-xl border border-slate-200 shadow-sm">
+                        <p class="text-xs font-medium text-slate-500 uppercase">Turmas Ativas</p>
+                        <p id="stat-classes" class="text-3xl font-bold text-slate-900 mt-1">-</p>
+                    </div>
+                    <div class="bg-white p-5 rounded-xl border border-slate-200 shadow-sm">
+                        <p class="text-xs font-medium text-slate-500 uppercase">Equipe (Admins/Prof.)</p>
+                        <p id="stat-members" class="text-3xl font-bold text-slate-900 mt-1">-</p>
+                    </div>
+                    <div class="bg-white p-5 rounded-xl border border-slate-200 shadow-sm">
+                        <p class="text-xs font-medium text-slate-500 uppercase">Presenças Hoje</p>
+                        <p id="stat-attendance" class="text-3xl font-bold text-slate-900 mt-1">-</p>
+                    </div>
+                </div>
+
+                <div class="bg-white p-6 rounded-xl border border-slate-200 shadow-sm">
+                    <h3 class="font-semibold text-slate-800 mb-4">Acesso Rápido</h3>
+                    <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+                        <button onclick="showTab('chamada')"
+                            class="p-4 rounded-xl border border-slate-200 hover:border-amber-500 hover:bg-amber-50/50 text-left transition cursor-pointer">
+                            <img src="livro de chamadas.png" alt="Livro de Chamadas"
+                                class="w-8 h-8 object-contain mb-2" />
+                            <p class="font-bold text-sm text-slate-900">Fazer Chamada</p>
+                            <p class="text-xs text-slate-500 mt-0.5">Registrar presença das turmas de hoje</p>
+                        </button>
+                        <button onclick="showTab('alunos')"
+                            class="p-4 rounded-xl border border-slate-200 hover:border-amber-500 hover:bg-amber-50/50 text-left transition cursor-pointer">
+                            <img src="matricula.png" alt="Matrícula" class="w-8 h-8 object-contain mb-2" />
+                            <p class="font-bold text-sm text-slate-900">Matricular Aluno</p>
+                            <p class="text-xs text-slate-500 mt-0.5">Cadastrar novo capoeirista e responsável</p>
+                        </button>
+                        <button onclick="showTab('graduacoes')"
+                            class="p-4 rounded-xl border border-slate-200 hover:border-amber-500 hover:bg-amber-50/50 text-left transition cursor-pointer">
+                            <img src="cordabranca.png" alt="Cordas - Graduações" class="w-8 h-8 object-contain mb-2" />
+                            <p class="font-bold text-sm text-slate-900">Registrar Corda</p>
+                            <p class="text-xs text-slate-500 mt-0.5">Lançar graduação ou troca de corda</p>
+                        </button>
+                    </div>
+                </div>
+            </section>
+
+            <!-- ==================== ABA 2: TURMAS & HORÁRIOS ==================== -->
+            <section id="tab-turmas" class="hidden space-y-6">
+                <div>
+                    <h1 class="text-2xl font-bold text-slate-900">Turmas e Horários</h1>
+                    <p class="text-sm text-slate-500">Cadastre e gerencie as turmas de capoeira da ACCAM.</p>
+                </div>
+
+                <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+                    <div class="bg-white p-6 rounded-xl border border-slate-200 shadow-sm h-fit">
+                        <h2 class="text-base font-bold text-slate-800 mb-4">Cadastrar Nova Turma</h2>
+                        <form id="class-form" class="space-y-4">
+                            <div>
+                                <label class="block text-xs font-semibold text-slate-700 uppercase mb-1">Nome da Turma
+                                    *</label>
+                                <input type="text" id="class-name" required
+                                    placeholder="Ex: Infantil Iniciante, Adulto Noite..."
+                                    class="w-full px-3 py-2 rounded-lg border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-amber-500" />
+                            </div>
+
+                            <div>
+                                <label class="block text-xs font-semibold text-slate-700 uppercase mb-1">Tipo de Turma
+                                    *</label>
+                                <select id="class-audience" required
+                                    class="w-full px-3 py-2 rounded-lg border border-slate-300 text-sm bg-white focus:outline-none focus:ring-2 focus:ring-amber-500">
+                                    <option value="">-- Selecione --</option>
+                                    <option value="Crianças">Crianças</option>
+                                    <option value="Adultos">Adultos</option>
+                                </select>
+                            </div>
+
+                            <div>
+                                <label class="block text-xs font-semibold text-slate-700 uppercase mb-1">Dias e Horários
+                                    *</label>
+                                <input type="text" id="class-schedule" required
+                                    placeholder="Ex: Seg e Qua – 18h30 às 19h30"
+                                    class="w-full px-3 py-2 rounded-lg border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-amber-500" />
+                            </div>
+
+                            <div>
+                                <label class="block text-xs font-semibold text-slate-700 uppercase mb-1">Professor
+                                    Responsável</label>
+                                <select id="class-instructor"
+                                    class="w-full px-3 py-2 rounded-lg border border-slate-300 text-sm bg-white focus:outline-none focus:ring-2 focus:ring-amber-500">
+                                    <option value="">Carregando equipe...</option>
+                                </select>
+                            </div>
+
+                            <div>
+                                <label class="block text-xs font-semibold text-slate-700 uppercase mb-1">Observações /
+                                    Local</label>
+                                <textarea id="class-desc" rows="2"
+                                    placeholder="Ex: Sede ACCAM – Faixa etária 6 a 12 anos"
+                                    class="w-full px-3 py-2 rounded-lg border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-amber-500"></textarea>
+                            </div>
+
+                            <div id="class-feedback" class="hidden text-xs p-3 rounded-lg"></div>
+
+                            <button type="submit" id="save-class-btn"
+                                class="w-full bg-amber-600 hover:bg-amber-700 text-white font-semibold py-2.5 rounded-lg transition text-sm cursor-pointer">
+                                + Salvar Turma
+                            </button>
+                        </form>
+                    </div>
+
+                    <div
+                        class="lg:col-span-2 bg-white rounded-xl border border-slate-200 shadow-sm overflow-hidden h-fit">
+                        <div class="p-5 border-b border-slate-200 flex items-center justify-between">
+                            <h2 class="text-base font-bold text-slate-800">Turmas Cadastradas</h2>
+                            <button onclick="loadClasses()"
+                                class="text-xs text-amber-700 hover:underline font-medium cursor-pointer">Atualizar</button>
+                        </div>
+                        <div id="classes-list" class="divide-y divide-slate-100">
+                            <p class="p-6 text-sm text-slate-400 text-center">Carregando turmas...</p>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+                    <div class="bg-white p-6 rounded-xl border border-slate-200 shadow-sm h-fit">
+                        <h2 class="text-base font-bold text-slate-800 mb-4">Cadastrar Professor Responsável</h2>
+                        <form id="instructor-form" class="space-y-3.5">
+                            <div>
+                                <label class="block text-xs font-semibold text-slate-700 uppercase mb-1">Nome Completo
+                                    do Professor *</label>
+                                <input type="text" id="ins-name" required placeholder="Nome completo"
+                                    class="w-full px-3 py-2 rounded-lg border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-amber-500" />
+                            </div>
+
+                            <div>
+                                <label class="block text-xs font-semibold text-slate-700 uppercase mb-1">Foto do
+                                    Professor</label>
+                                <div class="flex items-center gap-3">
+                                    <div id="ins-photo-preview"
+                                        class="w-14 h-14 rounded-xl border border-slate-200 bg-slate-50 flex items-center justify-center overflow-hidden flex-shrink-0 text-xl text-slate-400">📷</div>
+                                    <div class="flex-1 min-w-0">
+                                        <input type="file" id="ins-photo" accept="image/*"
+                                            class="w-full text-xs text-slate-500 file:mr-2 file:px-3 file:py-2 file:rounded-lg file:border-0 file:bg-amber-600 file:text-white file:text-xs file:font-medium file:cursor-pointer hover:file:bg-amber-700" />
+                                        <button type="button" onclick="clearPhoto('ins-photo', 'ins-photo-preview')"
+                                            class="mt-1 text-[11px] text-slate-400 hover:text-red-600 underline cursor-pointer">Remover foto</button>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                                <div>
+                                    <label class="block text-xs font-semibold text-slate-700 uppercase mb-1">WhatsApp /
+                                        Telefone</label>
+                                    <input type="text" id="ins-phone" placeholder="(67) 99999-9999"
+                                        class="w-full px-3 py-2 rounded-lg border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-amber-500" />
+                                </div>
+                                <div>
+                                    <label class="block text-xs font-semibold text-slate-700 uppercase mb-1">Corda /
+                                        Graduação</label>
+                                    <input type="text" id="ins-grade" placeholder="Ex: Faixa Preta"
+                                        class="w-full px-3 py-2 rounded-lg border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-amber-500" />
+                                </div>
+                            </div>
+
+                            <div>
+                                <label class="block text-xs font-semibold text-slate-700 uppercase mb-1">Observações /
+                                    Especialidade</label>
+                                <textarea id="ins-notes" rows="2"
+                                    placeholder="Ex: Responsável pelo infantil, capoeira angola..."
+                                    class="w-full px-3 py-2 rounded-lg border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-amber-500"></textarea>
+                            </div>
+
+                            <div id="instructor-feedback" class="hidden text-xs p-3 rounded-lg"></div>
+
+                            <button type="submit" id="save-instructor-btn"
+                                class="w-full bg-amber-600 hover:bg-amber-700 text-white font-semibold py-2.5 rounded-lg transition text-sm cursor-pointer">
+                                + Cadastrar Professor
+                            </button>
+                        </form>
+                    </div>
+
+                    <div
+                        class="lg:col-span-2 bg-white rounded-xl border border-slate-200 shadow-sm overflow-hidden h-fit">
+                        <div class="p-5 border-b border-slate-200 flex items-center justify-between">
+                            <h2 class="text-base font-bold text-slate-800">Professores Cadastrados</h2>
+                            <button onclick="loadInstructors()"
+                                class="text-xs text-amber-700 hover:underline font-medium cursor-pointer">Atualizar</button>
+                        </div>
+                        <div id="instructors-list" class="divide-y divide-slate-100">
+                            <p class="p-6 text-sm text-slate-400 text-center">Nenhum professor cadastrado ainda.</p>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- ==================== ABA 3: ALUNOS & RESPONSÁVEIS ==================== -->
+            <section id="tab-alunos" class="hidden space-y-6">
+                <div>
+                    <h1 class="text-2xl font-bold text-slate-900">Alunos & Responsáveis</h1>
+                    <p class="text-sm text-slate-500">Cadastre alunos, vincule responsáveis legais e realize matrículas
+                        nas turmas.</p>
+                </div>
+
+                <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+                    <div class="lg:col-span-5 bg-white p-6 rounded-xl border border-slate-200 shadow-sm h-fit">
+                        <h2 class="text-base font-bold text-slate-800 mb-4">Novo Cadastro de Aluno</h2>
+                        <form id="student-form" class="space-y-3.5">
+                            <div>
+                                <label class="block text-xs font-semibold text-slate-700 uppercase mb-1">Nome Completo
+                                    do Aluno *</label>
+                                <input type="text" id="stu-name" required placeholder="Nome completo"
+                                    class="w-full px-3 py-2 rounded-lg border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-amber-500" />
+                            </div>
+
+                            <div>
+                                <label class="block text-xs font-semibold text-slate-700 uppercase mb-1">Foto do Aluno</label>
+                                <div class="flex items-center gap-3">
+                                    <div id="stu-photo-preview"
+                                        class="w-14 h-14 rounded-xl border border-slate-200 bg-slate-50 flex items-center justify-center overflow-hidden flex-shrink-0 text-xl text-slate-400">📷</div>
+                                    <div class="flex-1 min-w-0">
+                                        <input type="file" id="stu-photo" accept="image/*"
+                                            class="w-full text-xs text-slate-500 file:mr-2 file:px-3 file:py-2 file:rounded-lg file:border-0 file:bg-amber-600 file:text-white file:text-xs file:font-medium file:cursor-pointer hover:file:bg-amber-700" />
+                                        <button type="button" onclick="clearPhoto('stu-photo', 'stu-photo-preview')"
+                                            class="mt-1 text-[11px] text-slate-400 hover:text-red-600 underline cursor-pointer">Remover foto</button>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                                <div>
+                                    <label class="block text-xs font-semibold text-slate-700 uppercase mb-1">Data de
+                                        Nascimento</label>
+                                    <input type="date" id="stu-birth"
+                                        class="w-full px-3 py-2 rounded-lg border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-amber-500" />
+                                </div>
+                                <div>
+                                    <label class="block text-xs font-semibold text-slate-700 uppercase mb-1">WhatsApp /
+                                        Telefone</label>
+                                    <input type="text" id="stu-phone" placeholder="(67) 99999-9999"
+                                        class="w-full px-3 py-2 rounded-lg border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-amber-500" />
+                                </div>
+                            </div>
+
+                            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                                <div>
+                                    <label class="block text-xs font-semibold text-slate-700 uppercase mb-1">Turma para
+                                        Matrícula *</label>
+                                    <select id="stu-class" required
+                                        class="w-full px-3 py-2 rounded-lg border border-slate-300 text-sm bg-white focus:outline-none focus:ring-2 focus:ring-amber-500">
+                                        <option value="">Carregando turmas...</option>
+                                    </select>
+                                </div>
+                                <div>
+                                    <label class="block text-xs font-semibold text-slate-700 uppercase mb-1">Corda /
+                                        Graduação Atual</label>
+                                    <input type="text" id="stu-grade" placeholder="Ex: Crua (Iniciante)"
+                                        class="w-full px-3 py-2 rounded-lg border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-amber-500" />
+                                </div>
+                            </div>
+
+                            <div>
+                                <label
+                                    class="block text-xs font-semibold text-slate-700 uppercase mb-1">Endereço</label>
+                                <input type="text" id="stu-address" placeholder="Rua, número, bairro"
+                                    class="w-full px-3 py-2 rounded-lg border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-amber-500" />
+                            </div>
+
+                            <div>
+                                <label class="block text-xs font-semibold text-slate-700 uppercase mb-1">Apelido na
+                                    Capoeira / Observações</label>
+                                <textarea id="stu-notes" rows="2"
+                                    placeholder="Ex: Apelido, alergias, observações médicas..."
+                                    class="w-full px-3 py-2 rounded-lg border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-amber-500"></textarea>
+                            </div>
+
+                            <div class="pt-2 border-t border-slate-100">
+                                <label class="flex items-center gap-2 cursor-pointer select-none">
+                                    <input type="checkbox" id="has-guardian" onchange="toggleGuardianFields()"
+                                        class="w-4 h-4 text-amber-600 rounded border-slate-300 focus:ring-amber-500" />
+                                    <span class="text-xs font-semibold text-slate-800">Incluir Responsável Legal (Menor
+                                        de idade)</span>
+                                </label>
+                            </div>
+
+                            <div id="guardian-fields"
+                                class="hidden bg-slate-50 p-3.5 rounded-lg border border-slate-200 space-y-3">
+                                <p class="text-[11px] font-bold uppercase text-amber-700">Dados do Responsável</p>
+                                <div>
+                                    <label class="block text-xs font-medium text-slate-700 mb-1">Nome do Responsável
+                                        *</label>
+                                    <input type="text" id="guard-name"
+                                        placeholder="Nome completo da mãe, pai ou responsável"
+                                        class="w-full px-3 py-1.5 rounded-lg border border-slate-300 bg-white text-sm" />
+                                </div>
+                                <div class="grid grid-cols-2 gap-2">
+                                    <div>
+                                        <label class="block text-xs font-medium text-slate-700 mb-1">Parentesco</label>
+                                        <select id="guard-rel"
+                                            class="w-full px-2.5 py-1.5 rounded-lg border border-slate-300 bg-white text-sm">
+                                            <option value="Mãe">Mãe</option>
+                                            <option value="Pai">Pai</option>
+                                            <option value="Avó/Avô">Avó/Avô</option>
+                                            <option value="Tio(a)">Tio(a)</option>
+                                            <option value="Outro">Outro</option>
+                                        </select>
+                                    </div>
+                                    <div>
+                                        <label class="block text-xs font-medium text-slate-700 mb-1">WhatsApp *</label>
+                                        <input type="text" id="guard-phone" placeholder="(67) 99999-9999"
+                                            class="w-full px-2.5 py-1.5 rounded-lg border border-slate-300 bg-white text-sm" />
+                                    </div>
+                                </div>
+                                <div>
+                                    <label class="block text-xs font-medium text-slate-700 mb-1">CPF ou RG
+                                        (Opcional)</label>
+                                    <input type="text" id="guard-doc" placeholder="000.000.000-00"
+                                        class="w-full px-3 py-1.5 rounded-lg border border-slate-300 bg-white text-sm" />
+                                </div>
+                            </div>
+
+                            <div id="student-feedback" class="hidden text-xs p-3 rounded-lg"></div>
+
+                            <button type="submit" id="save-student-btn"
+                                class="w-full bg-amber-600 hover:bg-amber-700 text-white font-semibold py-2.5 rounded-lg transition text-sm cursor-pointer">
+                                + Cadastrar e Matricular Aluno
+                            </button>
+                        </form>
+                    </div>
+
+                    <div
+                        class="lg:col-span-7 bg-white rounded-xl border border-slate-200 shadow-sm overflow-hidden flex flex-col">
+                        <div class="p-5 border-b border-slate-200 space-y-3">
+                            <div class="flex items-center justify-between">
+                                <h2 class="text-base font-bold text-slate-800">Alunos Matriculados</h2>
+                                <button onclick="loadStudents()"
+                                    class="text-xs text-amber-700 hover:underline font-medium cursor-pointer">Atualizar</button>
+                            </div>
+                            <input type="text" id="search-student" oninput="filterStudents()"
+                                placeholder="🔍 Buscar aluno por nome..."
+                                class="w-full px-3.5 py-2 rounded-lg border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-amber-500" />
+                        </div>
+
+                        <div id="students-list" class="divide-y divide-slate-100 max-h-[650px] overflow-y-auto">
+                            <p class="p-8 text-sm text-slate-400 text-center">Carregando lista de alunos...</p>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- ==================== ABA 4: FREQUÊNCIA (CHAMADA) ==================== -->
+            <section id="tab-chamada" class="hidden space-y-6">
+                <div>
+                    <h1 class="text-2xl font-bold text-slate-900">Controle de Frequência</h1>
+                    <p class="text-sm text-slate-500">Selecione a turma e a data para lançar a presença dos alunos.</p>
+                </div>
+
+                <div class="bg-white p-5 rounded-xl border border-slate-200 shadow-sm">
+                    <div class="grid grid-cols-1 sm:grid-cols-3 gap-4 items-end">
+                        <div>
+                            <label class="block text-xs font-semibold text-slate-700 uppercase mb-1">Turma *</label>
+                            <select id="att-class" onchange="loadAttendanceRoster()"
+                                class="w-full px-3 py-2 rounded-lg border border-slate-300 text-sm bg-white focus:outline-none focus:ring-2 focus:ring-amber-500">
+                                <option value="">-- Selecione a turma --</option>
+                            </select>
+                        </div>
+                        <div>
+                            <label class="block text-xs font-semibold text-slate-700 uppercase mb-1">Data da Aula
+                                *</label>
+                            <input type="date" id="att-date" onchange="loadAttendanceRoster()"
+                                class="w-full px-3 py-2 rounded-lg border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-amber-500" />
+                        </div>
+                        <div class="flex gap-2">
+                            <button type="button" onclick="markAllPresent()"
+                                class="w-full bg-slate-800 hover:bg-slate-900 text-white text-xs font-semibold py-2.5 px-3 rounded-lg transition cursor-pointer">
+                                ✔ Marcar Todos Presentes
+                            </button>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="bg-white rounded-xl border border-slate-200 shadow-sm overflow-hidden">
+                    <div class="p-5 border-b border-slate-200 flex items-center justify-between">
+                        <h2 class="text-base font-bold text-slate-800">Lista de Chamada</h2>
+                        <span id="att-count-label" class="text-xs text-slate-500">Selecione uma turma acima</span>
+                    </div>
+
+                    <div id="attendance-roster" class="divide-y divide-slate-100">
+                        <p class="p-8 text-sm text-slate-400 text-center">Escolha uma turma para carregar os alunos
+                            matriculados.</p>
+                    </div>
+
+                    <div id="att-footer" class="hidden p-5 bg-slate-50 border-t border-slate-200 space-y-3">
+                        <div id="att-feedback" class="hidden text-xs p-3 rounded-lg"></div>
+                        <button type="button" id="save-att-btn" onclick="saveAttendance()" disabled
+                            class="w-full sm:w-auto bg-amber-600 hover:bg-amber-700 text-white font-semibold px-6 py-2.5 rounded-lg transition text-sm cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed">
+                            💾 Salvar Frequência da Aula
+                        </button>
+                    </div>
+                </div>
+            </section>
+
+            <!-- ==================== ABA 5: GRADUAÇÕES (CORDAS) ==================== -->
+            <section id="tab-graduacoes" class="hidden space-y-6">
+                <div>
+                    <h1 class="text-2xl font-bold text-slate-900">Histórico de Graduações</h1>
+                    <p class="text-sm text-slate-500">Registre trocas de cordas, batizados e acompanhe a evolução
+                        técnica dos alunos.</p>
+                </div>
+
+                <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+                    <div class="lg:col-span-5 bg-white p-6 rounded-xl border border-slate-200 shadow-sm h-fit">
+                        <h2 class="text-base font-bold text-slate-800 mb-4">Registrar Nova Graduação</h2>
+                        <form id="grade-form" class="space-y-4">
+                            <div>
+                                <label class="block text-xs font-semibold text-slate-700 uppercase mb-1">Aluno *</label>
+                                <select id="grade-student" required
+                                    class="w-full px-3 py-2 rounded-lg border border-slate-300 text-sm bg-white focus:outline-none focus:ring-2 focus:ring-amber-500">
+                                    <option value="">-- Selecione o aluno --</option>
+                                </select>
+                            </div>
+
+                            <div>
+                                <label class="block text-xs font-semibold text-slate-700 uppercase mb-1">Nova Corda /
+                                    Graduação *</label>
+                                <input type="text" id="grade-name" required
+                                    placeholder="Ex: Corda Crua-Amarela, Corda Amarela..."
+                                    class="w-full px-3 py-2 rounded-lg border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-amber-500" />
+                            </div>
+
+                            <div>
+                                <label class="block text-xs font-semibold text-slate-700 uppercase mb-1">Data do
+                                    Batizado / Troca *</label>
+                                <input type="date" id="grade-date" required
+                                    class="w-full px-3 py-2 rounded-lg border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-amber-500" />
+                            </div>
+
+                            <div>
+                                <label class="block text-xs font-semibold text-slate-700 uppercase mb-1">Observações /
+                                    Evento</label>
+                                <textarea id="grade-notes" rows="2" placeholder="Ex: Batizado Anual ACCAM 2026"
+                                    class="w-full px-3 py-2 rounded-lg border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-amber-500"></textarea>
+                            </div>
+
+                            <div id="grade-feedback" class="hidden text-xs p-3 rounded-lg"></div>
+
+                            <button type="submit" id="save-grade-btn"
+                                class="w-full bg-amber-600 hover:bg-amber-700 text-white font-semibold py-2.5 rounded-lg transition text-sm cursor-pointer">
+                                🎗️ Registrar Graduação
+                            </button>
+                        </form>
+                    </div>
+
+                    <div class="lg:col-span-7 bg-white rounded-xl border border-slate-200 shadow-sm overflow-hidden">
+                        <div class="p-5 border-b border-slate-200 flex items-center justify-between">
+                            <h2 class="text-base font-bold text-slate-800">Últimas Graduações Registradas</h2>
+                            <button onclick="loadGrades()"
+                                class="text-xs text-amber-700 hover:underline font-medium cursor-pointer">Atualizar</button>
+                        </div>
+                        <div id="grades-list" class="divide-y divide-slate-100 max-h-[600px] overflow-y-auto">
+                            <p class="p-8 text-sm text-slate-400 text-center">Carregando histórico...</p>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- ==================== ABA 6: PLANOS DE AULA ==================== -->
+            <section id="tab-planos" class="hidden space-y-6">
+                <div>
+                    <h1 class="text-2xl font-bold text-slate-900">Planos de Aula</h1>
+                    <p class="text-sm text-slate-500">Organize o roteiro pedagógico, fundamentos, movimentações e
+                        musicalidade das aulas.</p>
+                </div>
+
+                <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+                    <div class="lg:col-span-5 bg-white p-6 rounded-xl border border-slate-200 shadow-sm h-fit">
+                        <h2 class="text-base font-bold text-slate-800 mb-4">Novo Plano de Aula</h2>
+                        <form id="plan-form" class="space-y-4">
+                            <div>
+                                <label class="block text-xs font-semibold text-slate-700 uppercase mb-1">Título / Tema
+                                    da Aula *</label>
+                                <input type="text" id="plan-title" required
+                                    placeholder="Ex: Ginga, Esquivas e Toque de Angola"
+                                    class="w-full px-3 py-2 rounded-lg border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-amber-500" />
+                            </div>
+
+                            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                                <div>
+                                    <label class="block text-xs font-semibold text-slate-700 uppercase mb-1">Turma
+                                        (Opcional)</label>
+                                    <select id="plan-class"
+                                        class="w-full px-3 py-2 rounded-lg border border-slate-300 text-sm bg-white focus:outline-none focus:ring-2 focus:ring-amber-500">
+                                        <option value="">Geral / Todas as turmas</option>
+                                    </select>
+                                </div>
+                                <div>
+                                    <label class="block text-xs font-semibold text-slate-700 uppercase mb-1">Data
+                                        Prevista</label>
+                                    <input type="date" id="plan-date"
+                                        class="w-full px-3 py-2 rounded-lg border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-amber-500" />
+                                </div>
+                            </div>
+
+                            <div>
+                                <label class="block text-xs font-semibold text-slate-700 uppercase mb-1">Conteúdo e
+                                    Atividades *</label>
+                                <textarea id="plan-content" rows="6" required
+                                    placeholder="1. Aquecimento e alongamento&#10;2. Sequência de movimentação (ginga, cocorinha, meia-lua)&#10;3. Musicalidade (coro e palmas)&#10;4. Roda final"
+                                    class="w-full px-3 py-2 rounded-lg border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-amber-500"></textarea>
+                            </div>
+
+                            <div id="plan-feedback" class="hidden text-xs p-3 rounded-lg"></div>
+
+                            <button type="submit" id="save-plan-btn"
+                                class="w-full bg-amber-600 hover:bg-amber-700 text-white font-semibold py-2.5 rounded-lg transition text-sm cursor-pointer">
+                                📋 Salvar Plano de Aula
+                            </button>
+                        </form>
+                    </div>
+
+                    <div class="lg:col-span-7 bg-white rounded-xl border border-slate-200 shadow-sm overflow-hidden">
+                        <div class="p-5 border-b border-slate-200 flex items-center justify-between">
+                            <h2 class="text-base font-bold text-slate-800">Planos de Aula Salvos</h2>
+                            <button onclick="loadLessonPlans()"
+                                class="text-xs text-amber-700 hover:underline font-medium cursor-pointer">Atualizar</button>
+                        </div>
+                        <div id="plans-list" class="divide-y divide-slate-100 max-h-[650px] overflow-y-auto">
+                            <p class="p-8 text-sm text-slate-400 text-center">Carregando planos de aula...</p>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- ==================== ABA 7: ADMINISTRAÇÃO & RELATÓRIOS ==================== -->
+            <section id="tab-admin" class="hidden space-y-6">
+                <div class="no-print">
+                    <h1 class="text-2xl font-bold text-slate-900">Administração & Relatórios</h1>
+                    <p class="text-sm text-slate-500">Gerencie permissões de professores/administradores e emita
+                        relatórios de frequência.</p>
+                </div>
+
+                <!-- Bloco 1: Gestão de Equipe (Apenas Admins) -->
+                <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 no-print">
+                    <div class="lg:col-span-5 bg-white p-6 rounded-xl border border-slate-200 shadow-sm h-fit">
+                        <h2 class="text-base font-bold text-slate-800 mb-2">Vincular Professor ou Admin</h2>
+                        <p class="text-xs text-slate-500 mb-4 leading-relaxed">
+                            Informe o <strong>e-mail</strong> de um usuário já cadastrado no sistema (<em>Authentication
+                                → Users</em>) para liberá-lo na equipe da ACCAM.
+                        </p>
+                        <form id="member-form" class="space-y-3.5">
+                            <div>
+                                <label class="block text-xs font-semibold text-slate-700 uppercase mb-1">E-mail do
+                                    Usuário *</label>
+                                <input type="email" id="mem-email" required placeholder="professor@email.com"
+                                    class="w-full px-3 py-2 rounded-lg border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-amber-500" />
+                            </div>
+
+                            <div>
+                                <label class="block text-xs font-semibold text-slate-700 uppercase mb-1">Perfil de
+                                    Acesso *</label>
+                                <select id="mem-role"
+                                    class="w-full px-3 py-2 rounded-lg border border-slate-300 text-sm bg-white focus:outline-none focus:ring-2 focus:ring-amber-500">
+                                    <option value="instructor">Professor(a) (Aulas, Chamada, Alunos)</option>
+                                    <option value="admin">Administrador(a) (Acesso Total)</option>
+                                </select>
+                            </div>
+
+                            <div>
+                                <label class="block text-xs font-semibold text-slate-700 uppercase mb-1">Foto do Registrado</label>
+                                <div class="flex items-center gap-3">
+                                    <div id="mem-photo-preview"
+                                        class="w-14 h-14 rounded-xl border border-slate-200 bg-slate-50 flex items-center justify-center overflow-hidden flex-shrink-0 text-xl text-slate-400">📷</div>
+                                    <div class="flex-1 min-w-0">
+                                        <input type="file" id="mem-photo" accept="image/*"
+                                            class="w-full text-xs text-slate-500 file:mr-2 file:px-3 file:py-2 file:rounded-lg file:border-0 file:bg-amber-600 file:text-white file:text-xs file:font-medium file:cursor-pointer hover:file:bg-amber-700" />
+                                        <button type="button" onclick="clearPhoto('mem-photo', 'mem-photo-preview')"
+                                            class="mt-1 text-[11px] text-slate-400 hover:text-red-600 underline cursor-pointer">Remover foto</button>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <div id="member-feedback" class="hidden text-xs p-3 rounded-lg"></div>
+
+                            <button type="submit" id="save-member-btn"
+                                class="w-full bg-slate-900 hover:bg-slate-800 text-white font-semibold py-2.5 rounded-lg transition text-sm cursor-pointer">
+                                + Vincular à Equipe ACCAM
+                            </button>
+                        </form>
+                    </div>
+
+                    <div class="lg:col-span-7 bg-white rounded-xl border border-slate-200 shadow-sm overflow-hidden">
+                        <div class="p-5 border-b border-slate-200 flex items-center justify-between">
+                            <div>
+                                <h2 class="text-base font-bold text-slate-800">Membros da Equipe (Controle de Acesso)
+                                </h2>
+                                <p class="text-xs text-slate-500 mt-0.5">Altere cargos ou suspenda o acesso de qualquer
+                                    membro.</p>
+                            </div>
+                            <button onclick="loadTeam()"
+                                class="text-xs text-amber-700 hover:underline font-medium cursor-pointer">Atualizar</button>
+                        </div>
+                        <div id="admin-team-list" class="divide-y divide-slate-100">
+                            <p class="p-6 text-sm text-slate-400 text-center">Carregando equipe...</p>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Bloco 2: Relatório Consolidado de Frequência -->
+                <div class="bg-white rounded-xl border border-slate-200 shadow-sm overflow-hidden">
+                    <div class="p-5 border-b border-slate-200 space-y-4 no-print">
+                        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+                            <div>
+                                <h2 class="text-base font-bold text-slate-800">Relatório Consolidado de Frequência</h2>
+                                <p class="text-xs text-slate-500">Filtre por turma e período para imprimir ou exportar
+                                    em planilha (CSV).</p>
+                            </div>
+                            <div class="flex gap-2">
+                                <button type="button" onclick="exportReportCSV()"
+                                    class="px-3 py-1.5 rounded-lg border border-slate-300 hover:bg-slate-50 text-xs font-semibold text-slate-700 cursor-pointer">
+                                    📥 Baixar CSV
+                                </button>
+                                <button type="button" onclick="window.print()"
+                                    class="px-3 py-1.5 rounded-lg bg-amber-600 hover:bg-amber-700 text-xs font-semibold text-white cursor-pointer">
+                                    🖨️ Imprimir / PDF
+                                </button>
+                            </div>
+                        </div>
+
+                        <div class="grid grid-cols-1 sm:grid-cols-4 gap-3 items-end">
+                            <div>
+                                <label class="block text-xs font-semibold text-slate-700 uppercase mb-1">Turma</label>
+                                <select id="rep-class"
+                                    class="w-full px-3 py-2 rounded-lg border border-slate-300 text-sm bg-white">
+                                    <option value="">Todas as turmas</option>
+                                </select>
+                            </div>
+                            <div>
+                                <label class="block text-xs font-semibold text-slate-700 uppercase mb-1">Data
+                                    Inicial</label>
+                                <input type="date" id="rep-start"
+                                    class="w-full px-3 py-2 rounded-lg border border-slate-300 text-sm" />
+                            </div>
+                            <div>
+                                <label class="block text-xs font-semibold text-slate-700 uppercase mb-1">Data
+                                    Final</label>
+                                <input type="date" id="rep-end"
+                                    class="w-full px-3 py-2 rounded-lg border border-slate-300 text-sm" />
+                            </div>
+                            <div>
+                                <button type="button" onclick="generateAttendanceReport()"
+                                    class="w-full bg-slate-800 hover:bg-slate-900 text-white text-xs font-semibold py-2.5 px-4 rounded-lg transition cursor-pointer">
+                                    🔍 Gerar Relatório
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="px-5 py-3 border-b border-slate-200 bg-slate-50/60 no-print">
+                        <div class="flex flex-wrap items-center gap-2">
+                            <span class="text-xs font-semibold text-slate-600 mr-1">Filtro de frequência:</span>
+                            <button type="button" onclick="setFrequencyFilter('all')" data-freq="all"
+                                class="freq-filter px-3 py-1.5 rounded-full text-xs font-semibold border border-slate-300 bg-slate-800 text-white cursor-pointer transition">Todos</button>
+                            <button type="button" onclick="setFrequencyFilter('excelente')" data-freq="excelente"
+                                class="freq-filter px-3 py-1.5 rounded-full text-xs font-semibold border border-emerald-200 bg-emerald-50 text-emerald-800 cursor-pointer transition">Excelente (85%+)</button>
+                            <button type="button" onclick="setFrequencyFilter('regular')" data-freq="regular"
+                                class="freq-filter px-3 py-1.5 rounded-full text-xs font-semibold border border-amber-200 bg-amber-50 text-amber-800 cursor-pointer transition">Regular (60–84%)</button>
+                            <button type="button" onclick="setFrequencyFilter('ruim')" data-freq="ruim"
+                                class="freq-filter px-3 py-1.5 rounded-full text-xs font-semibold border border-red-200 bg-red-50 text-red-700 cursor-pointer transition">Ruim (abaixo de 60%)</button>
+                        </div>
+                    </div>
+
+                    <!-- Cabeçalho visível na impressão -->
+                    <div class="hidden print-only p-5 border-b border-slate-300">
+                        <h2 class="text-lg font-bold">Associação Cultural de Capoeira Arte e Movimento (ACCAM)</h2>
+                        <p id="print-subtitle" class="text-xs text-slate-600 mt-1">Relatório Oficial de Frequência</p>
+                    </div>
+
+                    <div class="overflow-x-auto">
+                        <table class="w-full text-left border-collapse">
+                            <thead>
+                                <tr
+                                    class="bg-slate-50 border-b border-slate-200 text-[11px] font-bold uppercase text-slate-600">
+                                    <th class="py-3 px-4">Aluno</th>
+                                    <th class="py-3 px-4">Turma</th>
+                                    <th class="py-3 px-4 text-center">Presenças</th>
+                                    <th class="py-3 px-4 text-center">Faltas</th>
+                                    <th class="py-3 px-4 text-center">Justif.</th>
+                                    <th class="py-3 px-4 text-right">% Freq.</th>
+                                    <th class="py-3 px-4 text-center">Faixa</th>
+                                </tr>
+                            </thead>
+                            <tbody id="report-tbody" class="divide-y divide-slate-100 text-sm">
+                                <tr>
+                                    <td colspan="7" class="p-8 text-center text-slate-400 text-sm">Clique em "Gerar
+                                        Relatório" para consultar os dados.</td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </section>
+
+        </main>
+    </div>
+
+    <script>
+        const SUPABASE_URL = 'https://rewlhnbacymrigrzkdds.supabase.co';
+        let supabaseClient = null;
+        let currentAcademyId = null;
+        let currentMembershipId = null;
+        let currentUserRole = null;
+        let teamMembersMap = {};
+        let allStudentsCache = [];
+        let currentRoster = [];
+        let lastReportRows = [];
+        let frequencyFilter = 'all';
+
+        let previewMode = false;
+
+        function getLocalArray(key) {
+            try { return JSON.parse(localStorage.getItem(key) || '[]'); } catch (e) { return []; }
+        }
+
+        function setLocalArray(key, arr) {
+            try { localStorage.setItem(key, JSON.stringify(arr)); } catch (e) { /* storage cheio */ }
+        }
+
+        // ==================== FOTOS DE CADASTRO ====================
+        function getLocalPhoto(key) {
+            try { return localStorage.getItem('sgc_photo_' + key) || ''; } catch (e) { return ''; }
+        }
+
+        function setLocalPhoto(key, dataUrl) {
+            try { localStorage.setItem('sgc_photo_' + key, dataUrl); } catch (e) { /* storage cheio */ }
+        }
+
+        function clearPhoto(inputId, previewId) {
+            const input = document.getElementById(inputId);
+            const preview = document.getElementById(previewId);
+            if (input) input.value = '';
+            if (preview) preview.innerHTML = '📷';
+        }
+
+        function readCompressedImage(file, maxSize, quality) {
+            maxSize = maxSize || 480;
+            quality = quality || 0.82;
+            return new Promise((resolve, reject) => {
+                const reader = new FileReader();
+                reader.onerror = () => reject(new Error('Não foi possível ler a imagem.'));
+                reader.onload = () => {
+                    const img = new Image();
+                    img.onerror = () => reject(new Error('Arquivo de imagem inválido.'));
+                    img.onload = () => {
+                        let w = img.width, h = img.height;
+                        const scale = Math.min(1, maxSize / Math.max(w, h));
+                        w = Math.max(1, Math.round(w * scale));
+                        h = Math.max(1, Math.round(h * scale));
+                        const canvas = document.createElement('canvas');
+                        canvas.width = w;
+                        canvas.height = h;
+                        canvas.getContext('2d').drawImage(img, 0, 0, w, h);
+                        resolve(canvas.toDataURL('image/jpeg', quality));
+                    };
+                    img.src = reader.result;
+                };
+                reader.readAsDataURL(file);
+            });
+        }
+
+        async function uploadOrStorePhoto(file, key) {
+            if (!file) return null;
+            const dataUrl = await readCompressedImage(file);
+            if (supabaseClient) {
+                try {
+                    const blob = await (await fetch(dataUrl)).blob();
+                    const ext = (file.name.split('.').pop() || 'jpg').toLowerCase().replace(/[^a-z0-9]/g, '') || 'jpg';
+                    const path = key.replace(/[^a-zA-Z0-9_-]/g, '_') + '_' + Date.now() + '.' + ext;
+                    const { error } = await supabaseClient.storage
+                        .from('avatars')
+                        .upload(path, blob, { upsert: true, contentType: blob.type || 'image/jpeg' });
+                    if (!error) {
+                        const { data } = supabaseClient.storage.from('avatars').getPublicUrl(path);
+                        return { url: data.publicUrl, dataUrl };
+                    }
+                } catch (e) { /* usa armazenamento local como fallback */ }
+            }
+            return { url: null, dataUrl };
+        }
+
+        function avatarHtml(key, dbUrl, name, sizeClass) {
+            const url = dbUrl || getLocalPhoto(key);
+            const initials = ((name || '?').trim().charAt(0) || '?').toUpperCase();
+            const cls = (sizeClass || 'w-10 h-10') + ' rounded-full object-cover border border-slate-200 flex-shrink-0';
+            if (url) {
+                return `<img src="${escapeHtml(url)}" alt="Foto de ${escapeHtml(name || '')}" class="${cls}" />`;
+            }
+            return `<div class="${cls} bg-[#2050A0]/10 text-[#2050A0] flex items-center justify-center font-bold text-sm">${escapeHtml(initials)}</div>`;
+        }
+
+        function initPhotoInputs() {
+            [['stu-photo', 'stu-photo-preview'], ['mem-photo', 'mem-photo-preview'], ['ins-photo', 'ins-photo-preview']].forEach(pair => {
+                const input = document.getElementById(pair[0]);
+                const preview = document.getElementById(pair[1]);
+                if (!input || !preview) return;
+                input.addEventListener('change', async () => {
+                    const file = input.files && input.files[0];
+                    if (!file) { preview.innerHTML = '📷'; return; }
+                    try {
+                        const dataUrl = await readCompressedImage(file);
+                        preview.innerHTML = `<img src="${dataUrl}" class="w-full h-full object-cover" />`;
+                    } catch (err) {
+                        alert(err.message);
+                        input.value = '';
+                        preview.innerHTML = '📷';
+                    }
+                });
+            });
+        }
+        initPhotoInputs();
+
+
+        const loginScreen = document.getElementById('login-screen');
+        const appScreen = document.getElementById('app-screen');
+        const loginForm = document.getElementById('login-form');
+        const loginError = document.getElementById('login-error');
+        const loginBtn = document.getElementById('login-btn');
+        const configBox = document.getElementById('config-box');
+        const apiKeyInput = document.getElementById('api-key-input');
+        const keyStatusBadge = document.getElementById('key-status-badge');
+
+        function getTodayISO() {
+            return new Date().toISOString().split('T')[0];
+        }
+
+        function getFirstDayOfMonthISO() {
+            const d = new Date();
+            return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-01`;
+        }
+
+        function formatDateBR(isoStr) {
+            if (!isoStr) return '';
+            const parts = isoStr.split('-');
+            if (parts.length !== 3) return isoStr;
+            return `${parts[2]}/${parts[1]}/${parts[0]}`;
+        }
+
+        function initClient() {
+            const savedKey = localStorage.getItem('sgc_supabase_key');
+            if (savedKey && (savedKey.startsWith('sb_publishable_') || savedKey.startsWith('eyJ'))) {
+                apiKeyInput.value = savedKey;
+                keyStatusBadge.textContent = 'Chave salva';
+                keyStatusBadge.className = 'text-[11px] font-semibold px-2.5 py-1 rounded-full bg-[#F8E800]/40 text-[#2050A0] border border-[#F8E800]/60';
+                configBox.classList.add('hidden');
+                supabaseClient = window.supabase.createClient(SUPABASE_URL, savedKey);
+                return true;
+            }
+            return false;
+        }
+
+        function saveApiKey() {
+            const key = apiKeyInput.value.trim();
+            if (!key) {
+                showError('Cole a chave pública sb_publishable_... antes de salvar.');
+                return;
+            }
+            if (key.startsWith('sb_secret_')) {
+                showError('Atenção: Você colou a Secret Key! Use a chave de cima (sb_publishable_...).');
+                return;
+            }
+            localStorage.setItem('sgc_supabase_key', key);
+            loginError.classList.add('hidden');
+            initClient();
+            alert('Chave salva com sucesso! Agora clique em Entrar no sistema.');
+        }
+
+        function toggleConfigBox() {
+            configBox.classList.toggle('hidden');
+        }
+
+        function enterPreviewMode() {
+            previewMode = true;
+            const today = getTodayISO();
+            document.getElementById('att-date').value = today;
+            document.getElementById('grade-date').value = today;
+            document.getElementById('plan-date').value = today;
+            document.getElementById('rep-start').value = getFirstDayOfMonthISO();
+            document.getElementById('rep-end').value = today;
+
+            document.getElementById('academy-name').textContent = 'ACCAM (modo edição)';
+            document.getElementById('user-name').textContent = 'Administrador';
+            document.getElementById('user-role').textContent = 'Prévia / edição';
+            document.getElementById('nav-admin').classList.remove('hidden');
+
+            loginScreen.classList.add('hidden');
+            appScreen.classList.remove('hidden');
+            showTab('dashboard');
+            Promise.allSettled([loadClasses(), loadStudents(), loadDashboardStats(), loadInstructors()]);
+        }
+
+        async function checkSession() {
+            const today = getTodayISO();
+            document.getElementById('att-date').value = today;
+            document.getElementById('grade-date').value = today;
+            document.getElementById('plan-date').value = today;
+            document.getElementById('rep-start').value = getFirstDayOfMonthISO();
+            document.getElementById('rep-end').value = today;
+
+            if (!initClient()) return;
+            const { data: { session } } = await supabaseClient.auth.getSession();
+            if (session) {
+                await loadUserContext(session.user);
+            }
+        }
+
+        loginForm.addEventListener('submit', async (e) => {
+            e.preventDefault();
+            loginError.classList.add('hidden');
+
+            if (!supabaseClient) {
+                showError('Cole sua chave pública sb_publishable_... no quadro amarelo acima e clique em "Salvar Chave".');
+                configBox.classList.remove('hidden');
+                return;
+            }
+
+            loginBtn.disabled = true;
+            loginBtn.textContent = 'Conectando...';
+
+            const email = document.getElementById('email').value.trim();
+            const password = document.getElementById('password').value;
+
+            const { data, error } = await supabaseClient.auth.signInWithPassword({ email, password });
+
+            loginBtn.disabled = false;
+            loginBtn.textContent = 'Entrar no Sistema';
+
+            if (error) {
+                showError('Erro ao entrar: ' + error.message);
+                return;
+            }
+
+            if (data.user) {
+                await loadUserContext(data.user);
+            }
+        });
+
+        async function loadUserContext(user) {
+            try {
+                const { data: profile } = await supabaseClient
+                    .from('profiles')
+                    .select('id, full_name, email, avatar_url')
+                    .eq('id', user.id)
+                    .maybeSingle();
+
+                const { data: memberships, error: memError } = await supabaseClient
+                    .from('academy_memberships')
+                    .select('id, role, status, academy_id, academies(name)')
+                    .eq('user_id', user.id)
+                    .eq('status', 'active')
+                    .order('created_at', { ascending: true })
+                    .limit(1);
+
+                const membership = memberships && memberships.length > 0 ? memberships[0] : null;
+
+                if (memError || !membership) {
+                    showError('Erro ao carregar vínculo: ' + (memError ? memError.message : 'Nenhum vínculo ativo encontrado.'));
+                    await supabaseClient.auth.signOut();
+                    return;
+                }
+
+                currentAcademyId = membership.academy_id;
+                currentMembershipId = membership.id;
+                currentUserRole = membership.role;
+
+                const displayName = profile?.full_name || user.email;
+                document.getElementById('user-name').textContent = displayName;
+                const avatarEl = document.getElementById('user-avatar');
+                const avatarUrl = profile?.avatar_url || getLocalPhoto('profile:' + user.id);
+                if (avatarUrl) {
+                    avatarEl.innerHTML = `<img src="${escapeHtml(avatarUrl)}" alt="Sua foto" class="w-full h-full object-cover rounded-full" />`;
+                    avatarEl.classList.remove('bg-amber-600');
+                } else {
+                    avatarEl.textContent = displayName.charAt(0).toUpperCase();
+                }
+                document.getElementById('user-role').textContent = membership.role === 'admin' ? 'Administrador' : 'Professor(a)';
+                document.getElementById('academy-name').textContent = membership.academies?.name || 'ACCAM';
+
+                if (currentUserRole === 'admin') {
+                    document.getElementById('nav-admin').classList.remove('hidden');
+                }
+
+                loginScreen.classList.add('hidden');
+                appScreen.classList.remove('hidden');
+
+                await Promise.all([
+                    loadDashboardStats(),
+                    loadTeam(),
+                    loadClasses(),
+                    loadStudents(),
+                    loadGrades(),
+                    loadLessonPlans()
+                ]);
+            } catch (err) {
+                showError('Falha ao carregar dados da academia: ' + err.message);
+            }
+        }
+
+        async function loadDashboardStats() {
+            const today = getTodayISO();
+
+            if (previewMode || !supabaseClient) {
+                const studentsCount = getLocalArray('sgc_students').filter(s => s.active).length;
+                const classesCount = getLocalArray('sgc_classes').filter(c => c.active).length;
+                const attendanceCount = getLocalArray('sgc_attendance')
+                    .filter(a => a.attendance_date === today && a.status === 'present').length;
+                animateStat('stat-students', studentsCount);
+                animateStat('stat-classes', classesCount);
+                animateStat('stat-members', 1);
+                animateStat('stat-attendance', attendanceCount);
+                return;
+            }
+
+            const [studentsRes, classesRes, membersRes, attendanceRes] = await Promise.all([
+                supabaseClient.from('students').select('id', { count: 'exact', head: true }).eq('academy_id', currentAcademyId).eq('active', true),
+                supabaseClient.from('classes').select('id', { count: 'exact', head: true }).eq('academy_id', currentAcademyId).eq('active', true),
+                supabaseClient.from('academy_memberships').select('id', { count: 'exact', head: true }).eq('academy_id', currentAcademyId).eq('status', 'active'),
+                supabaseClient.from('attendance').select('id', { count: 'exact', head: true }).eq('academy_id', currentAcademyId).eq('attendance_date', today).eq('status', 'present')
+            ]);
+
+            animateStat('stat-students', studentsRes.count ?? 0);
+            animateStat('stat-classes', classesRes.count ?? 0);
+            animateStat('stat-members', membersRes.count ?? 0);
+            animateStat('stat-attendance', attendanceRes.count ?? 0);
+        }
+
+        // ==================== EQUIPE & ADMINISTRAÇÃO ====================
+        async function loadTeam() {
+            let { data, error } = await supabaseClient
+                .from('academy_memberships')
+                .select('id, role, status, profiles(id, full_name, email, avatar_url)')
+                .eq('academy_id', currentAcademyId)
+                .order('created_at', { ascending: true });
+
+            // Se a coluna avatar_url ainda não existir no banco, tenta sem ela
+            if (error) {
+                ({ data, error } = await supabaseClient
+                    .from('academy_memberships')
+                    .select('id, role, status, profiles(id, full_name, email)')
+                    .eq('academy_id', currentAcademyId)
+                    .order('created_at', { ascending: true }));
+            }
+
+            const selectEl = document.getElementById('class-instructor');
+            const adminTeamListEl = document.getElementById('admin-team-list');
+
+            if (error || !data) {
+                selectEl.innerHTML = '<option value="">Erro ao carregar equipe</option>';
+                return;
+            }
+
+            teamMembersMap = {};
+            selectEl.innerHTML = '<option value="">-- Selecione o professor --</option>';
+            adminTeamListEl.innerHTML = '';
+
+            data.forEach(m => {
+                const name = m.profiles?.full_name || m.profiles?.email || 'Membro';
+                const roleLabel = m.role === 'admin' ? 'Administrador' : 'Professor(a)';
+                const isActive = m.status === 'active';
+
+                if (isActive) {
+                    teamMembersMap[m.id] = name;
+                    const opt = document.createElement('option');
+                    opt.value = m.id;
+                    opt.textContent = `${name} (${roleLabel})`;
+                    if (m.id === currentMembershipId) opt.selected = true;
+                    selectEl.appendChild(opt);
+                }
+
+                const isSelf = m.id === currentMembershipId;
+
+                adminTeamListEl.innerHTML += `
+          <div class="p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+            <div>
+              <div class="flex items-center gap-2">
+                ${avatarHtml('profile:' + (m.profiles?.id || m.id), m.profiles?.avatar_url, name, 'w-9 h-9')}
+                <p class="text-sm font-semibold text-slate-800">${escapeHtml(name)}</p>
+                <span class="px-2 py-0.5 rounded-full text-[11px] font-medium ${m.role === 'admin' ? 'bg-amber-100 text-amber-800' : 'bg-slate-100 text-slate-700'}">
+                  ${roleLabel}
+                </span>
+                <span class="px-2 py-0.5 rounded-full text-[11px] font-medium ${isActive ? 'bg-emerald-100 text-emerald-800' : 'bg-red-100 text-red-700'}">
+                  ${isActive ? 'Ativo' : 'Suspenso'}
+                </span>
+              </div>
+              <p class="text-xs text-slate-500 mt-0.5">${escapeHtml(m.profiles?.email || '')}</p>
+            </div>
+            ${!isSelf ? `
+              <div class="flex flex-wrap gap-2">
+                <button onclick="toggleMemberRole('${m.id}', '${m.role}')"
+                  class="text-xs px-2.5 py-1.5 rounded-lg border border-slate-300 hover:bg-slate-100 text-slate-700 font-medium cursor-pointer">
+                  Mudar p/ ${m.role === 'admin' ? 'Professor' : 'Admin'}
+                </button>
+                <button onclick="toggleMemberStatus('${m.id}', '${m.status}')"
+                  class="text-xs px-2.5 py-1.5 rounded-lg border ${isActive ? 'border-red-200 text-red-600 hover:bg-red-50' : 'border-emerald-200 text-emerald-700 hover:bg-emerald-50'} font-medium cursor-pointer">
+                  ${isActive ? 'Suspender' : 'Reativar'}
+                </button>
+              </div>
+            ` : `<span class="text-[11px] text-slate-400 italic">Você (sessão atual)</span>`}
+          </div>
+        `;
+            });
+
+            getInstructors().forEach(p => {
+                if (teamMembersMap[p.id]) return;
+                teamMembersMap[p.id] = p.full_name;
+                const opt = document.createElement('option');
+                opt.value = p.id;
+                opt.textContent = p.full_name;
+                selectEl.appendChild(opt);
+            });
+        }
+
+        document.getElementById('member-form').addEventListener('submit', async (e) => {
+            e.preventDefault();
+            const btn = document.getElementById('save-member-btn');
+            const feedback = document.getElementById('member-feedback');
+            feedback.classList.add('hidden');
+
+            const email = document.getElementById('mem-email').value.trim().toLowerCase();
+            const role = document.getElementById('mem-role').value;
+            const photoFile = document.getElementById('mem-photo').files[0];
+
+            btn.disabled = true;
+            btn.textContent = 'Buscando usuário...';
+
+            try {
+                // Busca o perfil pelo e-mail
+                const { data: prof, error: profErr } = await supabaseClient
+                    .from('profiles')
+                    .select('id, full_name, email')
+                    .ilike('email', email)
+                    .maybeSingle();
+
+                if (profErr) throw profErr;
+
+                if (!prof) {
+                    throw new Error('Nenhum usuário encontrado com este e-mail. Crie primeiro o login dele em Authentication → Users no painel do Supabase.');
+                }
+
+                const { error: insErr } = await supabaseClient
+                    .from('academy_memberships')
+                    .upsert([{
+                        academy_id: currentAcademyId,
+                        user_id: prof.id,
+                        role,
+                        status: 'active'
+                    }], { onConflict: 'academy_id,user_id' });
+
+                if (insErr) throw insErr;
+
+                if (photoFile) {
+                    try {
+                        const photo = await uploadOrStorePhoto(photoFile, 'profile_' + prof.id);
+                        if (photo) {
+                            let saved = false;
+                            if (photo.url && supabaseClient) {
+                                const { error: photoErr } = await supabaseClient
+                                    .from('profiles')
+                                    .update({ avatar_url: photo.url })
+                                    .eq('id', prof.id);
+                                saved = !photoErr;
+                            }
+                            if (!saved) setLocalPhoto('profile:' + prof.id, photo.dataUrl);
+                        }
+                    } catch (e) { /* a foto não impede o vínculo */ }
+                }
+
+                document.getElementById('member-form').reset();
+                clearPhoto('mem-photo', 'mem-photo-preview');
+                feedback.textContent = `${prof.full_name || email} vinculado(a) com sucesso à equipe!`;
+                feedback.className = 'text-xs p-3 rounded-lg bg-emerald-50 text-emerald-700 border border-emerald-200';
+                feedback.classList.remove('hidden');
+
+                await Promise.all([loadTeam(), loadDashboardStats()]);
+            } catch (err) {
+                feedback.textContent = err.message;
+                feedback.className = 'text-xs p-3 rounded-lg bg-red-50 text-red-700 border border-red-200';
+                feedback.classList.remove('hidden');
+            } finally {
+                btn.disabled = false;
+                btn.textContent = '+ Vincular à Equipe ACCAM';
+            }
+        });
+
+        async function toggleMemberRole(membershipId, currentRole) {
+            const newRole = currentRole === 'admin' ? 'instructor' : 'admin';
+            const { error } = await supabaseClient
+                .from('academy_memberships')
+                .update({ role: newRole })
+                .eq('id', membershipId)
+                .eq('academy_id', currentAcademyId);
+
+            if (error) {
+                alert('Erro ao alterar cargo: ' + error.message);
+                return;
+            }
+            await loadTeam();
+        }
+
+        async function toggleMemberStatus(membershipId, currentStatus) {
+            const newStatus = currentStatus === 'active' ? 'inactive' : 'active';
+            const { error } = await supabaseClient
+                .from('academy_memberships')
+                .update({ status: newStatus })
+                .eq('id', membershipId)
+                .eq('academy_id', currentAcademyId);
+
+            if (error) {
+                alert('Erro ao alterar status: ' + error.message);
+                return;
+            }
+            await Promise.all([loadTeam(), loadDashboardStats()]);
+        }
+
+        // ==================== RELATÓRIO DE FREQUÊNCIA ====================
+        function frequencyBand(row) {
+            if (!row.total) return { key: 'sem', label: 'Sem registros', cls: 'bg-slate-100 text-slate-500' };
+            if (row.pct >= 85) return { key: 'excelente', label: 'Excelente', cls: 'bg-emerald-100 text-emerald-800' };
+            if (row.pct >= 60) return { key: 'regular', label: 'Regular', cls: 'bg-amber-100 text-amber-800' };
+            return { key: 'ruim', label: 'Ruim', cls: 'bg-red-100 text-red-700' };
+        }
+
+        function getFilteredReportRows() {
+            if (frequencyFilter === 'all') return lastReportRows;
+            return lastReportRows.filter(r => frequencyBand(r).key === frequencyFilter);
+        }
+
+        function setFrequencyFilter(value) {
+            frequencyFilter = value;
+            document.querySelectorAll('.freq-filter').forEach(btn => {
+                const active = btn.dataset.freq === value;
+                btn.classList.toggle('text-white', active);
+                btn.classList.toggle('bg-slate-800', active);
+                btn.classList.toggle('border-slate-800', active);
+                if (!active) {
+                    btn.classList.add('bg-white', 'text-slate-600', 'border-slate-200');
+                } else {
+                    btn.classList.remove('bg-white', 'text-slate-600', 'border-slate-200');
+                }
+            });
+            renderReportRows();
+        }
+
+        function renderReportRows() {
+            const tbody = document.getElementById('report-tbody');
+            const rows = getFilteredReportRows();
+            if (!rows.length) {
+                tbody.innerHTML = `<tr><td colspan="7" class="p-8 text-center text-slate-400 text-sm">Nenhum aluno nesta faixa de frequência.</td></tr>`;
+                return;
+            }
+            tbody.innerHTML = rows.map(r => {
+                const band = frequencyBand(r);
+                return `
+        <tr class="hover:bg-slate-50">
+          <td class="py-3 px-4 font-medium text-slate-900">${escapeHtml(r.student)}</td>
+          <td class="py-3 px-4 text-xs text-slate-600">${escapeHtml(r.className)}</td>
+          <td class="py-3 px-4 text-center font-semibold text-emerald-700">${r.present}</td>
+          <td class="py-3 px-4 text-center font-semibold text-red-600">${r.absent}</td>
+          <td class="py-3 px-4 text-center font-semibold text-amber-600">${r.justified}</td>
+          <td class="py-3 px-4 text-right font-bold ${r.total === 0 ? 'text-slate-400' : (r.pct >= 85 ? 'text-emerald-700' : (r.pct >= 60 ? 'text-amber-600' : 'text-red-600'))}">
+            ${r.total > 0 ? r.pct + '%' : 'Sem registros'}
+          </td>
+          <td class="py-3 px-4 text-center">
+            <span class="inline-block px-2 py-0.5 rounded-full text-[11px] font-semibold ${band.cls}">${band.label}</span>
+          </td>
+        </tr>
+      `;
+            }).join('');
+        }
+
+        async function generateAttendanceReport() {
+            const classId = document.getElementById('rep-class').value;
+            const startDate = document.getElementById('rep-start').value;
+            const endDate = document.getElementById('rep-end').value;
+            const tbody = document.getElementById('report-tbody');
+
+            tbody.innerHTML = `<tr><td colspan="7" class="p-8 text-center text-slate-400 text-sm">Calculando frequências...</td></tr>`;
+
+            if (previewMode || !supabaseClient) {
+                const classes = getLocalArray('sgc_classes');
+                const selectedClass = classes.find(c => c.id === classId);
+                const selectedName = selectedClass ? selectedClass.name : '';
+                const enrollments = getLocalArray('sgc_students')
+                    .filter(stu => stu.active)
+                    .map(stu => {
+                        const enr = (stu.enrollments || [])[0] || {};
+                        return {
+                            id: enr.id || stu.id,
+                            class_id: enr.class_id || '',
+                            class_name: (enr.classes && enr.classes.name) || stu.class_name || '',
+                            student_name: stu.full_name
+                        };
+                    })
+                    .filter(e => !classId || e.class_id === classId || e.class_name === selectedName);
+
+                if (!enrollments.length) {
+                    lastReportRows = [];
+                    renderReportRows();
+                    return;
+                }
+
+                const ids = enrollments.map(e => e.id);
+                const records = getLocalArray('sgc_attendance').filter(a => {
+                    if (!ids.includes(a.enrollment_id)) return false;
+                    if (startDate && a.attendance_date < startDate) return false;
+                    if (endDate && a.attendance_date > endDate) return false;
+                    return true;
+                });
+
+                const counts = {};
+                enrollments.forEach(e => { counts[e.id] = { present: 0, absent: 0, justified: 0 }; });
+                records.forEach(r => {
+                    if (counts[r.enrollment_id]) counts[r.enrollment_id][r.status] = (counts[r.enrollment_id][r.status] || 0) + 1;
+                });
+
+                lastReportRows = enrollments
+                    .sort((a, b) => a.student_name.localeCompare(b.student_name))
+                    .map(e => {
+                        const c = counts[e.id];
+                        const total = c.present + c.absent + c.justified;
+                        const pct = total > 0 ? Math.round(((c.present + c.justified) / total) * 100) : 0;
+                        return {
+                            student: e.student_name,
+                            className: e.class_name || '-',
+                            present: c.present,
+                            absent: c.absent,
+                            justified: c.justified,
+                            total,
+                            pct
+                        };
+                    });
+
+                const classSelectEl = document.getElementById('rep-class');
+                const selectedClassText = classSelectEl.options[classSelectEl.selectedIndex]?.text || 'Todas as turmas';
+                document.getElementById('print-subtitle').textContent =
+                    `Relatório de Frequência • Turma: ${selectedClassText} • Período: ${formatDateBR(startDate)} a ${formatDateBR(endDate)}`;
+                renderReportRows();
+                return;
+            }
+
+            // Busca matrículas
+            let enrQuery = supabaseClient
+                .from('enrollments')
+                .select('id, class_id, students(full_name, active), classes(name)')
+                .eq('academy_id', currentAcademyId)
+                .eq('status', 'active');
+
+            if (classId) enrQuery = enrQuery.eq('class_id', classId);
+            const { data: enrollments, error: enrErr } = await enrQuery;
+
+            if (enrErr) {
+                tbody.innerHTML = `<tr><td colspan="7" class="p-6 text-center text-red-600 text-sm">Erro: ${escapeHtml(enrErr.message)}</td></tr>`;
+                return;
+            }
+
+            const activeEnrollments = (enrollments || []).filter(e => e.students && e.students.active);
+            if (activeEnrollments.length === 0) {
+                lastReportRows = [];
+                tbody.innerHTML = `<tr><td colspan="7" class="p-8 text-center text-slate-400 text-sm">Nenhum aluno encontrado para este filtro.</td></tr>`;
+                return;
+            }
+
+            const enrollmentIds = activeEnrollments.map(e => e.id);
+            let attQuery = supabaseClient
+                .from('attendance')
+                .select('enrollment_id, status, attendance_date')
+                .eq('academy_id', currentAcademyId)
+                .in('enrollment_id', enrollmentIds);
+
+            if (startDate) attQuery = attQuery.gte('attendance_date', startDate);
+            if (endDate) attQuery = attQuery.lte('attendance_date', endDate);
+
+            const { data: records, error: attErr } = await attQuery;
+            if (attErr) {
+                tbody.innerHTML = `<tr><td colspan="7" class="p-6 text-center text-red-600 text-sm">Erro: ${escapeHtml(attErr.message)}</td></tr>`;
+                return;
+            }
+
+            const counts = {};
+            activeEnrollments.forEach(e => {
+                counts[e.id] = { present: 0, absent: 0, justified: 0 };
+            });
+
+            (records || []).forEach(r => {
+                if (counts[r.enrollment_id]) {
+                    if (r.status === 'present') counts[r.enrollment_id].present++;
+                    else if (r.status === 'absent') counts[r.enrollment_id].absent++;
+                    else if (r.status === 'justified') counts[r.enrollment_id].justified++;
+                }
+            });
+
+            lastReportRows = activeEnrollments
+                .sort((a, b) => a.students.full_name.localeCompare(b.students.full_name))
+                .map(e => {
+                    const c = counts[e.id];
+                    const total = c.present + c.absent + c.justified;
+                    const pct = total > 0 ? Math.round(((c.present + c.justified) / total) * 100) : 0;
+                    return {
+                        student: e.students.full_name,
+                        className: e.classes?.name || '-',
+                        present: c.present,
+                        absent: c.absent,
+                        justified: c.justified,
+                        total,
+                        pct
+                    };
+                });
+
+            const classSelectEl = document.getElementById('rep-class');
+            const selectedClassText = classSelectEl.options[classSelectEl.selectedIndex]?.text || 'Todas as turmas';
+            document.getElementById('print-subtitle').textContent =
+                `Relatório de Frequência • Turma: ${selectedClassText} • Período: ${formatDateBR(startDate)} a ${formatDateBR(endDate)}`;
+
+            renderReportRows();
+        }
+
+        function exportReportCSV() {
+            if (!lastReportRows.length) {
+                alert('Gere o relatório primeiro antes de baixar o CSV.');
+                return;
+            }
+            const header = ['Aluno', 'Turma', 'Presencas', 'Faltas', 'Justificadas', 'Total_Aulas', 'Frequencia_%'];
+            const lines = [header.join(';')];
+            getFilteredReportRows().forEach(r => {
+                lines.push([
+                    `"${r.student.replace(/"/g, '""')}"`,
+                    `"${r.className.replace(/"/g, '""')}"`,
+                    r.present,
+                    r.absent,
+                    r.justified,
+                    r.total,
+                    r.pct
+                ].join(';'));
+            });
+            const blob = new Blob(["\uFEFF" + lines.join("\n")], { type: "text/csv;charset=utf-8;" });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = `relatorio-frequencia-accam-${getTodayISO()}.csv`;
+            a.click();
+            URL.revokeObjectURL(url);
+        }
+
+        // ==================== TURMAS ====================
+        // ==================== PROFESSORES RESPONSÁVEIS ====================
+        function getInstructors() {
+            return getLocalArray('sgc_instructors');
+        }
+
+        function renderInstructorOptions(selectedId) {
+            const selectEl = document.getElementById('class-instructor');
+            if (!selectEl) return;
+            const arr = getInstructors();
+            const keep = arr.some(p => p.id === selectedId) ? selectedId : '';
+            selectEl.innerHTML = '<option value="">-- Selecione o professor --</option>' +
+                arr.map(p => `<option value="${escapeHtml(p.id)}">${escapeHtml(p.full_name)}</option>`).join('');
+            selectEl.value = keep;
+        }
+
+        function loadInstructors() {
+            renderInstructorOptions(document.getElementById('class-instructor')?.value);
+            const listEl = document.getElementById('instructors-list');
+            if (!listEl) return;
+            const arr = getInstructors();
+            if (!arr.length) {
+                listEl.innerHTML = `<p class="p-6 text-sm text-slate-400 text-center">Nenhum professor cadastrado ainda.</p>`;
+                return;
+            }
+            listEl.innerHTML = arr.map(p => `
+          <div class="p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+            <div class="flex items-center gap-3">
+              ${avatarHtml('instructor:' + p.id, p.photo_url, p.full_name, 'w-10 h-10')}
+              <div>
+                <p class="text-sm font-semibold text-slate-800">${escapeHtml(p.full_name)}</p>
+                <p class="text-xs text-slate-500">${escapeHtml(p.phone || 'Sem telefone')}${p.grade ? ' • ' + escapeHtml(p.grade) : ''}</p>
+                ${p.notes ? `<p class="text-xs text-slate-400 mt-0.5">${escapeHtml(p.notes)}</p>` : ''}
+              </div>
+            </div>
+            <button type="button" onclick="removeInstructor('${p.id}')"
+              class="self-start sm:self-center text-xs px-2.5 py-1.5 rounded-lg border border-red-200 text-red-600 hover:bg-red-50 font-medium cursor-pointer">
+              Remover
+            </button>
+          </div>
+        `).join('');
+        }
+
+        async function removeInstructor(id) {
+            if (!confirm('Remover este professor?')) return;
+            setLocalArray('sgc_instructors', getInstructors().filter(p => p.id !== id));
+            try { localStorage.removeItem('sgc_photo_instructor:' + id); } catch (e) { /* ignore */ }
+            const sel = document.getElementById('class-instructor');
+            if (sel && sel.value === id) sel.value = '';
+            loadInstructors();
+        }
+
+        document.getElementById('instructor-form').addEventListener('submit', async (e) => {
+            e.preventDefault();
+            const btn = document.getElementById('save-instructor-btn');
+            const feedback = document.getElementById('instructor-feedback');
+            feedback.classList.add('hidden');
+
+            const fullName = document.getElementById('ins-name').value.trim();
+            const phone = document.getElementById('ins-phone').value.trim() || null;
+            const grade = document.getElementById('ins-grade').value.trim() || null;
+            const notes = document.getElementById('ins-notes').value.trim() || null;
+            const photoFile = document.getElementById('ins-photo').files[0];
+            if (!fullName) return;
+
+            btn.disabled = true;
+            btn.textContent = 'Salvando...';
+
+            try {
+                const id = 'ins_' + Date.now();
+                let photoUrl = null;
+                if (photoFile) {
+                    const photo = await uploadOrStorePhoto(photoFile, 'instructor_' + id);
+                    if (photo) {
+                        photoUrl = photo.url;
+                        if (!photo.url) setLocalPhoto('instructor:' + id, photo.dataUrl);
+                    }
+                }
+
+                const arr = getInstructors();
+                arr.unshift({
+                    id, academy_id: currentAcademyId,
+                    full_name: fullName, phone, grade, notes,
+                    photo_url: photoUrl
+                });
+                setLocalArray('sgc_instructors', arr);
+
+                document.getElementById('instructor-form').reset();
+                clearPhoto('ins-photo', 'ins-photo-preview');
+                loadInstructors();
+
+                feedback.textContent = 'Professor cadastrado com sucesso! Selecione-o como responsável da turma.';
+                feedback.className = 'text-xs p-3 rounded-lg bg-emerald-50 text-emerald-700 border border-emerald-200';
+                feedback.classList.remove('hidden');
+            } catch (err) {
+                feedback.textContent = 'Erro ao cadastrar professor: ' + err.message;
+                feedback.className = 'text-xs p-3 rounded-lg bg-red-50 text-red-700 border border-red-200';
+                feedback.classList.remove('hidden');
+            } finally {
+                btn.disabled = false;
+                btn.textContent = '+ Cadastrar Professor';
+            }
+        });
+
+        async function loadClasses() {
+            const listEl = document.getElementById('classes-list');
+            const stuClassSelect = document.getElementById('stu-class');
+            const attClassSelect = document.getElementById('att-class');
+            const planClassSelect = document.getElementById('plan-class');
+            const repClassSelect = document.getElementById('rep-class');
+
+            let data = [], error = null;
+            if (previewMode || !supabaseClient) {
+                data = getLocalArray('sgc_classes');
+                renderInstructorOptions(document.getElementById('class-instructor').value);
+            } else {
+                const res = await supabaseClient
+                    .from('classes')
+                    .select('*')
+                    .eq('academy_id', currentAcademyId)
+                    .order('created_at', { ascending: false });
+                data = res.data;
+                error = res.error;
+            }
+
+            if (error) {
+                listEl.innerHTML = `<p class="p-6 text-sm text-red-600">Erro ao carregar turmas: ${escapeHtml(error.message)}</p>`;
+                return;
+            }
+
+            const activeClasses = (data || []).filter(c => c.active);
+            const optionsHtml = activeClasses.map(c => `<option value="${c.id}">${escapeHtml(c.name)} (${escapeHtml(c.schedule || '')})</option>`).join('');
+
+            stuClassSelect.innerHTML = activeClasses.length ? '<option value="">-- Selecione a turma --</option>' + optionsHtml : '<option value="">Cadastre uma turma primeiro</option>';
+            attClassSelect.innerHTML = activeClasses.length ? '<option value="">-- Selecione a turma --</option>' + optionsHtml : '<option value="">Nenhuma turma ativa</option>';
+            planClassSelect.innerHTML = '<option value="">Geral / Todas as turmas</option>' + optionsHtml;
+            repClassSelect.innerHTML = '<option value="">Todas as turmas</option>' + optionsHtml;
+
+            if (!data || data.length === 0) {
+                listEl.innerHTML = `<p class="p-8 text-sm text-slate-400 text-center">Nenhuma turma cadastrada ainda.</p>`;
+                return;
+            }
+
+            listEl.innerHTML = data.map(cls => {
+                const profName = cls.instructor_name || (cls.instructor_membership_id ? (teamMembersMap[cls.instructor_membership_id] || 'Definido') : 'Não definido');
+                const rawDesc = cls.description || '';
+                const audience = ['Crianças', 'Adultos'].includes(rawDesc.split(' • ')[0]) ? rawDesc.split(' • ')[0] : '';
+                const cleanDesc = rawDesc.replace(/^(Crianças|Adultos)( • )?/, '');
+                return `
+          <div class="p-4 sm:p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-3 hover:bg-slate-50 transition">
+            <div class="space-y-1">
+              <div class="flex items-center gap-2">
+                <h3 class="font-bold text-slate-900 text-sm">${escapeHtml(cls.name)}</h3>
+                <span class="px-2 py-0.5 rounded-full text-[11px] font-medium ${cls.active ? 'bg-emerald-100 text-emerald-800' : 'bg-slate-200 text-slate-600'}">
+                  ${cls.active ? 'Ativa' : 'Inativa'}
+                </span>
+                ${audience ? `<span class="px-2 py-0.5 rounded-full text-[11px] font-medium ${audience === 'Crianças' ? 'bg-sky-100 text-sky-800' : 'bg-amber-100 text-amber-800'}">${audience}</span>` : ''}
+              </div>
+              <p class="text-xs text-slate-600">🕒 <strong>Horário:</strong> ${escapeHtml(cls.schedule || 'A definir')}</p>
+              <p class="text-xs text-slate-500">🥋 <strong>Responsável:</strong> ${escapeHtml(profName)}</p>
+              ${cleanDesc ? `<p class="text-xs text-slate-400">${escapeHtml(cleanDesc)}</p>` : ''}
+            </div>
+            <div class="flex items-center gap-2 self-start sm:self-center">
+              <button onclick="toggleClassStatus('${cls.id}', ${cls.active})"
+                class="text-xs px-3 py-1.5 rounded-lg border border-slate-300 hover:bg-slate-100 text-slate-700 font-medium transition cursor-pointer">
+                ${cls.active ? 'Desativar' : 'Reativar'}
+              </button>
+            </div>
+          </div>
+        `;
+            }).join('');
+        }
+
+        document.getElementById('class-form').addEventListener('submit', async (e) => {
+            e.preventDefault();
+            const btn = document.getElementById('save-class-btn');
+            const feedback = document.getElementById('class-feedback');
+            feedback.classList.add('hidden');
+
+            const name = document.getElementById('class-name').value.trim();
+            const schedule = document.getElementById('class-schedule').value.trim();
+            const instructorId = document.getElementById('class-instructor').value || null;
+            const instructorSelect = document.getElementById('class-instructor');
+            const instructorName = instructorId ? (instructorSelect.options[instructorSelect.selectedIndex]?.text || '') : null;
+            const audience = document.getElementById('class-audience').value;
+            const descText = document.getElementById('class-desc').value.trim();
+            const description = [audience, descText].filter(Boolean).join(' • ') || null;
+
+            btn.disabled = true;
+            btn.textContent = 'Salvando...';
+
+            let error = null;
+            if (previewMode || !supabaseClient) {
+                const arr = getLocalArray('sgc_classes');
+                arr.unshift({
+                    id: 'local_' + Date.now(),
+                    academy_id: currentAcademyId,
+                    name, schedule,
+                    instructor_membership_id: instructorId,
+                    instructor_name: instructorName,
+                    description,
+                    active: true,
+                    created_at: new Date().toISOString()
+                });
+                setLocalArray('sgc_classes', arr);
+            } else {
+                const res = await supabaseClient.from('classes').insert([{
+                    academy_id: currentAcademyId,
+                    name, schedule,
+                    instructor_membership_id: instructorId,
+                    description,
+                    active: true
+                }]);
+                error = res.error;
+            }
+
+            btn.disabled = false;
+            btn.textContent = '+ Salvar Turma';
+
+            if (error) {
+                feedback.textContent = 'Erro ao salvar turma: ' + error.message;
+                feedback.className = 'text-xs p-3 rounded-lg bg-red-50 text-red-700 border border-red-200';
+                feedback.classList.remove('hidden');
+                return;
+            }
+
+            document.getElementById('class-form').reset();
+            feedback.textContent = 'Turma cadastrada com sucesso!';
+            feedback.className = 'text-xs p-3 rounded-lg bg-emerald-50 text-emerald-700 border border-emerald-200';
+            feedback.classList.remove('hidden');
+
+            if (previewMode || !supabaseClient) await Promise.allSettled([loadClasses(), loadDashboardStats()]);
+            else await Promise.all([loadClasses(), loadDashboardStats()]);
+        });
+
+        async function toggleClassStatus(classId, currentStatus) {
+            if (previewMode || !supabaseClient) {
+                const arr = getLocalArray('sgc_classes');
+                const item = arr.find(x => x.id === classId);
+                if (item) item.active = !currentStatus;
+                setLocalArray('sgc_classes', arr);
+                await loadClasses();
+                return;
+            }
+            const { error } = await supabaseClient
+                .from('classes')
+                .update({ active: !currentStatus })
+                .eq('id', classId)
+                .eq('academy_id', currentAcademyId);
+
+            if (error) {
+                alert('Erro ao atualizar turma: ' + error.message);
+                return;
+            }
+            await Promise.all([loadClasses(), loadDashboardStats()]);
+        }
+
+        // ==================== ALUNOS & RESPONSÁVEIS ====================
+        function toggleGuardianFields() {
+            const checked = document.getElementById('has-guardian').checked;
+            const box = document.getElementById('guardian-fields');
+            const guardName = document.getElementById('guard-name');
+            if (checked) {
+                box.classList.remove('hidden');
+                guardName.required = true;
+            } else {
+                box.classList.add('hidden');
+                guardName.required = false;
+            }
+        }
+
+        document.getElementById('student-form').addEventListener('submit', async (e) => {
+            e.preventDefault();
+            const btn = document.getElementById('save-student-btn');
+            const feedback = document.getElementById('student-feedback');
+            feedback.classList.add('hidden');
+
+            const fullName = document.getElementById('stu-name').value.trim();
+            const birthDate = document.getElementById('stu-birth').value || null;
+            const phone = document.getElementById('stu-phone').value.trim() || null;
+            const classId = document.getElementById('stu-class').value;
+            const initialGrade = document.getElementById('stu-grade').value.trim();
+            const address = document.getElementById('stu-address').value.trim() || null;
+            const notes = document.getElementById('stu-notes').value.trim() || null;
+            const hasGuardian = document.getElementById('has-guardian').checked;
+            const photoFile = document.getElementById('stu-photo').files[0];
+
+            if (!classId) {
+                feedback.textContent = 'Selecione uma turma para matricular o aluno.';
+                feedback.className = 'text-xs p-3 rounded-lg bg-red-50 text-red-700 border border-red-200';
+                feedback.classList.remove('hidden');
+                return;
+            }
+
+            if (previewMode || !supabaseClient) {
+                const localId = 'local_' + Date.now();
+                const classObj = getLocalArray('sgc_classes').find(c => c.id === classId);
+                const className = classObj ? classObj.name : '';
+                const arr = getLocalArray('sgc_students');
+                arr.unshift({
+                    id: localId,
+                    academy_id: currentAcademyId,
+                    full_name: fullName,
+                    birth_date: birthDate,
+                    phone, address, notes,
+                    active: true,
+                    photo_url: null,
+                    class_name: className,
+                    enrollments: [{ id: localId + '_e', status: 'active', class_id: classId, classes: { name: className } }],
+                    student_guardians: [],
+                    belt_grades: initialGrade ? [{ grade_name: initialGrade, graduation_date: getTodayISO() }] : []
+                });
+                setLocalArray('sgc_students', arr);
+                if (photoFile) {
+                    try {
+                        const photo = await uploadOrStorePhoto(photoFile, 'student_' + localId);
+                        if (photo) setLocalPhoto('student:' + localId, photo.dataUrl);
+                    } catch (e) { /* foto não impede o cadastro */ }
+                }
+                document.getElementById('student-form').reset();
+                clearPhoto('stu-photo', 'stu-photo-preview');
+                toggleGuardianFields();
+                feedback.textContent = 'Aluno cadastrado e matriculado com sucesso (modo edição)!';
+                feedback.className = 'text-xs p-3 rounded-lg bg-emerald-50 text-emerald-700 border border-emerald-200';
+                feedback.classList.remove('hidden');
+                await Promise.allSettled([loadStudents(), loadDashboardStats()]);
+                return;
+            }
+
+            btn.disabled = true;
+            btn.textContent = 'Salvando cadastro...';
+
+            try {
+                const { data: studentData, error: stuErr } = await supabaseClient
+                    .from('students')
+                    .insert([{
+                        academy_id: currentAcademyId,
+                        full_name: fullName,
+                        birth_date: birthDate,
+                        phone, address, notes,
+                        active: true
+                    }])
+                    .select('id')
+                    .single();
+
+                if (stuErr) throw stuErr;
+                const studentId = studentData.id;
+
+                if (photoFile) {
+                    try {
+                        const photo = await uploadOrStorePhoto(photoFile, 'student_' + studentId);
+                        if (photo) {
+                            let saved = false;
+                            if (photo.url && supabaseClient) {
+                                const { error: photoErr } = await supabaseClient
+                                    .from('students')
+                                    .update({ photo_url: photo.url })
+                                    .eq('id', studentId);
+                                saved = !photoErr;
+                            }
+                            if (!saved) setLocalPhoto('student:' + studentId, photo.dataUrl);
+                        }
+                    } catch (e) { /* a foto não impede o cadastro */ }
+                }
+
+                const { error: enrErr } = await supabaseClient
+                    .from('enrollments')
+                    .insert([{
+                        academy_id: currentAcademyId,
+                        student_id: studentId,
+                        class_id: classId,
+                        status: 'active'
+                    }]);
+
+                if (enrErr) throw enrErr;
+
+                if (initialGrade) {
+                    await supabaseClient.from('belt_grades').insert([{
+                        academy_id: currentAcademyId,
+                        student_id: studentId,
+                        grade_name: initialGrade,
+                        recorded_by: currentMembershipId,
+                        notes: 'Graduação registrada no cadastro inicial'
+                    }]);
+                }
+
+                if (hasGuardian) {
+                    const guardName = document.getElementById('guard-name').value.trim();
+                    const guardRel = document.getElementById('guard-rel').value;
+                    const guardPhone = document.getElementById('guard-phone').value.trim() || null;
+                    const guardDoc = document.getElementById('guard-doc').value.trim() || null;
+
+                    if (guardName) {
+                        const { data: guardData, error: guardErr } = await supabaseClient
+                            .from('guardians')
+                            .insert([{
+                                academy_id: currentAcademyId,
+                                full_name: guardName,
+                                phone: guardPhone,
+                                document: guardDoc
+                            }])
+                            .select('id')
+                            .single();
+
+                        if (guardErr) throw guardErr;
+
+                        await supabaseClient.from('student_guardians').insert([{
+                            academy_id: currentAcademyId,
+                            student_id: studentId,
+                            guardian_id: guardData.id,
+                            relationship: guardRel,
+                            is_primary: true
+                        }]);
+                    }
+                }
+
+                document.getElementById('student-form').reset();
+                clearPhoto('stu-photo', 'stu-photo-preview');
+                toggleGuardianFields();
+                feedback.textContent = 'Aluno cadastrado e matriculado com sucesso!';
+                feedback.className = 'text-xs p-3 rounded-lg bg-emerald-50 text-emerald-700 border border-emerald-200';
+                feedback.classList.remove('hidden');
+
+                if (previewMode || !supabaseClient) await loadStudents();
+            else await Promise.all([loadStudents(), loadGrades(), loadDashboardStats()]);
+            } catch (err) {
+                feedback.textContent = 'Erro ao cadastrar aluno: ' + err.message;
+                feedback.className = 'text-xs p-3 rounded-lg bg-red-50 text-red-700 border border-red-200';
+                feedback.classList.remove('hidden');
+            } finally {
+                btn.disabled = false;
+                btn.textContent = '+ Cadastrar e Matricular Aluno';
+            }
+        });
+
+        async function loadStudents() {
+            const listEl = document.getElementById('students-list');
+            const gradeStudentSelect = document.getElementById('grade-student');
+
+            let data = [], error = null;
+            if (previewMode || !supabaseClient) {
+                data = getLocalArray('sgc_students');
+            } else {
+                const res = await supabaseClient
+                    .from('students')
+                    .select(`
+          *,
+          enrollments(id, status, classes(name)),
+          student_guardians(relationship, guardians(full_name, phone)),
+          belt_grades(grade_name, graduation_date)
+        `)
+                    .eq('academy_id', currentAcademyId)
+                    .order('full_name', { ascending: true });
+                data = res.data;
+                error = res.error;
+            }
+
+            if (error) {
+                listEl.innerHTML = `<p class="p-6 text-sm text-red-600">Erro ao carregar alunos: ${escapeHtml(error.message)}</p>`;
+                return;
+            }
+
+            allStudentsCache = data || [];
+            renderStudents(allStudentsCache);
+
+            const activeStudents = allStudentsCache.filter(s => s.active);
+            gradeStudentSelect.innerHTML = activeStudents.length
+                ? '<option value="">-- Selecione o aluno --</option>' + activeStudents.map(s => `<option value="${s.id}">${escapeHtml(s.full_name)}</option>`).join('')
+                : '<option value="">Nenhum aluno ativo</option>';
+        }
+
+        function filterStudents() {
+            const term = document.getElementById('search-student').value.toLowerCase().trim();
+            if (!term) {
+                renderStudents(allStudentsCache);
+                return;
+            }
+            const filtered = allStudentsCache.filter(s =>
+                (s.full_name && s.full_name.toLowerCase().includes(term)) ||
+                (s.notes && s.notes.toLowerCase().includes(term))
+            );
+            renderStudents(filtered);
+        }
+
+        function renderStudents(students) {
+            const listEl = document.getElementById('students-list');
+            if (!students || students.length === 0) {
+                listEl.innerHTML = `<p class="p-8 text-sm text-slate-400 text-center">Nenhum aluno encontrado.</p>`;
+                return;
+            }
+
+            listEl.innerHTML = students.map(stu => {
+                const activeEnrollments = (stu.enrollments || []).filter(e => e.status === 'active');
+                const classNames = activeEnrollments.map(e => e.classes?.name).filter(Boolean).join(', ') || 'Sem turma ativa';
+
+                const guardianLink = (stu.student_guardians || [])[0];
+                const guardianText = guardianLink && guardianLink.guardians
+                    ? `${escapeHtml(guardianLink.guardians.full_name)} (${escapeHtml(guardianLink.relationship || 'Resp.')}) ${guardianLink.guardians.phone ? '• ' + escapeHtml(guardianLink.guardians.phone) : ''}`
+                    : null;
+
+                const grades = (stu.belt_grades || []).sort((a, b) => new Date(b.graduation_date) - new Date(a.graduation_date));
+                const currentGrade = grades.length > 0 ? grades[0].grade_name : null;
+
+                return `
+          <div class="p-4 sm:p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-3 hover:bg-slate-50 transition">
+            <div class="space-y-1">
+              <div class="flex flex-wrap items-center gap-2">
+                ${avatarHtml('student:' + stu.id, stu.photo_url, stu.full_name, 'w-9 h-9')}
+                <h3 class="font-bold text-slate-900 text-sm">${escapeHtml(stu.full_name)}</h3>
+                <span class="px-2 py-0.5 rounded-full text-[11px] font-medium ${stu.active ? 'bg-emerald-100 text-emerald-800' : 'bg-slate-200 text-slate-600'}">
+                  ${stu.active ? 'Ativo' : 'Inativo'}
+                </span>
+                ${currentGrade ? `<span class="px-2 py-0.5 rounded-full text-[11px] font-medium bg-amber-100 text-amber-800">🎗️ ${escapeHtml(currentGrade)}</span>` : ''}
+              </div>
+              <p class="text-xs text-slate-600">🥋 <strong>Turma:</strong> ${escapeHtml(classNames)}</p>
+              ${stu.phone ? `<p class="text-xs text-slate-500">📱 <strong>Contato:</strong> ${escapeHtml(stu.phone)}</p>` : ''}
+              ${guardianText ? `<p class="text-xs text-slate-500">👨‍👩‍👧 <strong>Responsável:</strong> ${guardianText}</p>` : ''}
+              ${stu.notes ? `<p class="text-xs text-slate-400 italic">${escapeHtml(stu.notes)}</p>` : ''}
+            </div>
+            <div class="flex items-center gap-2 self-start sm:self-center">
+              <button onclick="toggleStudentStatus('${stu.id}', ${stu.active})"
+                class="text-xs px-3 py-1.5 rounded-lg border border-slate-300 hover:bg-slate-100 text-slate-700 font-medium transition cursor-pointer">
+                ${stu.active ? 'Inativar' : 'Reativar'}
+              </button>
+            </div>
+          </div>
+        `;
+            }).join('');
+        }
+
+        async function toggleStudentStatus(studentId, currentStatus) {
+            if (previewMode || !supabaseClient) {
+                const arr = getLocalArray('sgc_students');
+                const item = arr.find(x => x.id === studentId);
+                if (item) item.active = !currentStatus;
+                setLocalArray('sgc_students', arr);
+                await Promise.allSettled([loadStudents(), loadDashboardStats()]);
+                return;
+            }
+            const { error } = await supabaseClient
+                .from('students')
+                .update({ active: !currentStatus })
+                .eq('id', studentId)
+                .eq('academy_id', currentAcademyId);
+
+            if (error) {
+                alert('Erro ao atualizar status do aluno: ' + error.message);
+                return;
+            }
+            await Promise.all([loadStudents(), loadDashboardStats()]);
+        }
+
+        // ==================== FREQUÊNCIA (CHAMADA) ====================
+        async function loadAttendanceRoster() {
+            const classId = document.getElementById('att-class').value;
+            const attDate = document.getElementById('att-date').value;
+            const rosterEl = document.getElementById('attendance-roster');
+            const footerEl = document.getElementById('att-footer');
+            const countLabel = document.getElementById('att-count-label');
+            const saveBtn = document.getElementById('save-att-btn');
+            saveBtn.disabled = true;
+            document.getElementById('att-feedback').classList.add('hidden');
+
+            if (!classId || !attDate) {
+                rosterEl.innerHTML = `<p class="p-8 text-sm text-slate-400 text-center">Escolha uma turma e uma data acima.</p>`;
+                footerEl.classList.add('hidden');
+                countLabel.textContent = 'Selecione uma turma';
+                return;
+            }
+
+            rosterEl.innerHTML = `<p class="p-8 text-sm text-slate-400 text-center">Carregando lista de alunos...</p>`;
+
+            if (previewMode || !supabaseClient) {
+                const cls = getLocalArray('sgc_classes').find(c => c.id === classId);
+                const className = cls ? cls.name : '';
+                const students = getLocalArray('sgc_students').filter(stu => {
+                    if (!stu.active) return false;
+                    const enrolls = stu.enrollments || [];
+                    const byClass = enrolls.some(e => e.status === 'active' &&
+                        (e.class_id === classId || (e.classes && e.classes.name === className)));
+                    return byClass || stu.class_name === className;
+                });
+
+                if (students.length === 0) {
+                    rosterEl.innerHTML = `<p class="p-8 text-sm text-slate-400 text-center">Nenhum aluno ativo matriculado nesta turma.</p>`;
+                    footerEl.classList.add('hidden');
+                    countLabel.textContent = '0 alunos';
+                    return;
+                }
+
+                const statusMap = {};
+                getLocalArray('sgc_attendance')
+                    .filter(a => a.attendance_date === attDate)
+                    .forEach(a => { statusMap[a.enrollment_id] = a.status; });
+
+                currentRoster = students
+                    .map(stu => ({
+                        enrollment_id: (stu.enrollments || [])[0]?.id || stu.id,
+                        student_id: stu.id,
+                        student_name: stu.full_name,
+                        status: statusMap[(stu.enrollments || [])[0]?.id || stu.id] || 'present'
+                    }))
+                    .sort((a, b) => a.student_name.localeCompare(b.student_name));
+
+                countLabel.textContent = `${currentRoster.length} aluno(s) na turma`;
+                footerEl.classList.remove('hidden');
+                renderRoster();
+                saveBtn.disabled = false;
+                return;
+            }
+
+            const { data: enrollments, error: enrErr } = await supabaseClient
+                .from('enrollments')
+                .select('id, student_id, students(full_name, active)')
+                .eq('academy_id', currentAcademyId)
+                .eq('class_id', classId)
+                .eq('status', 'active');
+
+            if (enrErr) {
+                rosterEl.innerHTML = `<p class="p-6 text-sm text-red-600">Erro: ${escapeHtml(enrErr.message)}</p>`;
+                return;
+            }
+
+            const activeEnrollments = (enrollments || []).filter(e => e.students && e.students.active);
+
+            if (activeEnrollments.length === 0) {
+                rosterEl.innerHTML = `<p class="p-8 text-sm text-slate-400 text-center">Nenhum aluno ativo matriculado nesta turma.</p>`;
+                footerEl.classList.add('hidden');
+                countLabel.textContent = '0 alunos';
+                return;
+            }
+
+            const enrollmentIds = activeEnrollments.map(e => e.id);
+            const { data: existingAtt } = await supabaseClient
+                .from('attendance')
+                .select('enrollment_id, status')
+                .eq('academy_id', currentAcademyId)
+                .eq('attendance_date', attDate)
+                .in('enrollment_id', enrollmentIds);
+
+            const statusMap = {};
+            (existingAtt || []).forEach(a => { statusMap[a.enrollment_id] = a.status; });
+
+            currentRoster = activeEnrollments
+                .sort((a, b) => a.students.full_name.localeCompare(b.students.full_name))
+                .map(e => ({
+                    enrollment_id: e.id,
+                    student_name: e.students.full_name,
+                    status: statusMap[e.id] || 'present'
+                }));
+
+            countLabel.textContent = `${currentRoster.length} aluno(s) na turma`;
+            footerEl.classList.remove('hidden');
+            renderRoster();
+            saveBtn.disabled = false;
+        }
+
+        function renderRoster() {
+            const rosterEl = document.getElementById('attendance-roster');
+            rosterEl.innerHTML = currentRoster.map((item, idx) => `
+        <div class="p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+          <span class="font-semibold text-sm text-slate-800">${escapeHtml(item.student_name)}</span>
+          <div class="flex gap-1.5">
+            <button type="button" onclick="setStudentAtt(${idx}, 'present')"
+              class="px-3 py-1.5 rounded-lg text-xs font-semibold transition cursor-pointer ${item.status === 'present' ? 'bg-emerald-600 text-white shadow-sm' : 'bg-slate-100 text-slate-600 hover:bg-slate-200'}">
+              ✔ Presente
+            </button>
+            <button type="button" onclick="setStudentAtt(${idx}, 'absent')"
+              class="px-3 py-1.5 rounded-lg text-xs font-semibold transition cursor-pointer ${item.status === 'absent' ? 'bg-red-600 text-white shadow-sm' : 'bg-slate-100 text-slate-600 hover:bg-slate-200'}">
+              ✖ Falta
+            </button>
+            <button type="button" onclick="setStudentAtt(${idx}, 'justified')"
+              class="px-3 py-1.5 rounded-lg text-xs font-semibold transition cursor-pointer ${item.status === 'justified' ? 'bg-amber-500 text-white shadow-sm' : 'bg-slate-100 text-slate-600 hover:bg-slate-200'}">
+              📝 Justificada
+            </button>
+          </div>
+        </div>
+      `).join('');
+        }
+
+        function setStudentAtt(index, status) {
+            currentRoster[index].status = status;
+            renderRoster();
+        }
+
+        function markAllPresent() {
+            if (!currentRoster.length) return;
+            currentRoster.forEach(item => { item.status = 'present'; });
+            renderRoster();
+        }
+
+        async function saveAttendance() {
+            const attDate = document.getElementById('att-date').value;
+            const classId = document.getElementById('att-class').value;
+            const btn = document.getElementById('save-att-btn');
+            const feedback = document.getElementById('att-feedback');
+            feedback.classList.add('hidden');
+
+            if (!classId) {
+                feedback.textContent = 'Selecione uma turma antes de finalizar a frequência.';
+                feedback.className = 'text-xs p-3 rounded-lg bg-amber-50 text-amber-800 border border-amber-200';
+                feedback.classList.remove('hidden');
+                return;
+            }
+
+            if (!currentRoster.length || !attDate) return;
+
+            btn.disabled = true;
+            btn.textContent = 'Salvando chamada...';
+
+            const payload = currentRoster.map(item => ({
+                academy_id: currentAcademyId,
+                enrollment_id: item.enrollment_id,
+                attendance_date: attDate,
+                status: item.status,
+                recorded_by: currentMembershipId
+            }));
+
+            if (previewMode || !supabaseClient) {
+                const all = getLocalArray('sgc_attendance');
+                payload.forEach(p => {
+                    const idx = all.findIndex(a => a.enrollment_id === p.enrollment_id && a.attendance_date === p.attendance_date);
+                    if (idx >= 0) all[idx] = Object.assign(all[idx], p);
+                    else all.push(p);
+                });
+                setLocalArray('sgc_attendance', all);
+                btn.disabled = false;
+                btn.textContent = '💾 Salvar Frequência da Aula';
+                feedback.textContent = `Frequência de ${formatDateBR(attDate)} salva com sucesso (modo edição)!`;
+                feedback.className = 'text-xs p-3 rounded-lg bg-emerald-50 text-emerald-700 border border-emerald-200';
+                feedback.classList.remove('hidden');
+                await loadDashboardStats();
+                return;
+            }
+
+            const { error } = await supabaseClient
+                .from('attendance')
+                .upsert(payload, { onConflict: 'academy_id,enrollment_id,attendance_date' });
+
+            btn.disabled = false;
+            btn.textContent = '💾 Salvar Frequência da Aula';
+
+            if (error) {
+                feedback.textContent = 'Erro ao salvar frequência: ' + error.message;
+                feedback.className = 'text-xs p-3 rounded-lg bg-red-50 text-red-700 border border-red-200';
+                feedback.classList.remove('hidden');
+                return;
+            }
+
+            feedback.textContent = `Frequência de ${formatDateBR(attDate)} salva com sucesso!`;
+            feedback.className = 'text-xs p-3 rounded-lg bg-emerald-50 text-emerald-700 border border-emerald-200';
+            feedback.classList.remove('hidden');
+
+            await loadDashboardStats();
+        }
+
+        // ==================== GRADUAÇÕES ====================
+        document.getElementById('grade-form').addEventListener('submit', async (e) => {
+            e.preventDefault();
+            const btn = document.getElementById('save-grade-btn');
+            const feedback = document.getElementById('grade-feedback');
+            feedback.classList.add('hidden');
+
+            const studentId = document.getElementById('grade-student').value;
+            const gradeName = document.getElementById('grade-name').value.trim();
+            const gradDate = document.getElementById('grade-date').value;
+            const notes = document.getElementById('grade-notes').value.trim() || null;
+
+            btn.disabled = true;
+            btn.textContent = 'Registrando...';
+
+            const { error } = await supabaseClient.from('belt_grades').insert([{
+                academy_id: currentAcademyId,
+                student_id: studentId,
+                grade_name: gradeName,
+                graduation_date: gradDate,
+                notes,
+                recorded_by: currentMembershipId
+            }]);
+
+            btn.disabled = false;
+            btn.textContent = '🎗️ Registrar Graduação';
+
+            if (error) {
+                feedback.textContent = 'Erro ao registrar graduação: ' + error.message;
+                feedback.className = 'text-xs p-3 rounded-lg bg-red-50 text-red-700 border border-red-200';
+                feedback.classList.remove('hidden');
+                return;
+            }
+
+            document.getElementById('grade-form').reset();
+            document.getElementById('grade-date').value = getTodayISO();
+            feedback.textContent = 'Nova corda registrada com sucesso!';
+            feedback.className = 'text-xs p-3 rounded-lg bg-emerald-50 text-emerald-700 border border-emerald-200';
+            feedback.classList.remove('hidden');
+
+            await Promise.all([loadGrades(), loadStudents()]);
+        });
+
+        async function loadGrades() {
+            const listEl = document.getElementById('grades-list');
+            const { data, error } = await supabaseClient
+                .from('belt_grades')
+                .select('*, students(full_name)')
+                .eq('academy_id', currentAcademyId)
+                .order('graduation_date', { ascending: false })
+                .order('created_at', { ascending: false });
+
+            if (error) {
+                listEl.innerHTML = `<p class="p-6 text-sm text-red-600">Erro ao carregar graduações: ${escapeHtml(error.message)}</p>`;
+                return;
+            }
+
+            if (!data || data.length === 0) {
+                listEl.innerHTML = `<p class="p-8 text-sm text-slate-400 text-center">Nenhuma graduação registrada ainda.</p>`;
+                return;
+            }
+
+            listEl.innerHTML = data.map(g => `
+        <div class="p-4 sm:p-5 flex items-center justify-between gap-3 hover:bg-slate-50 transition">
+          <div class="space-y-1">
+            <div class="flex flex-wrap items-center gap-2">
+              <span class="font-bold text-sm text-slate-900">${escapeHtml(g.students?.full_name || 'Aluno')}</span>
+              <span class="px-2.5 py-0.5 rounded-full text-xs font-semibold bg-amber-100 text-amber-900">🎗️ ${escapeHtml(g.grade_name)}</span>
+            </div>
+            <p class="text-xs text-slate-500">📅 Data: ${formatDateBR(g.graduation_date)}</p>
+            ${g.notes ? `<p class="text-xs text-slate-400 italic">${escapeHtml(g.notes)}</p>` : ''}
+          </div>
+        </div>
+      `).join('');
+        }
+
+        // ==================== PLANOS DE AULA ====================
+        document.getElementById('plan-form').addEventListener('submit', async (e) => {
+            e.preventDefault();
+            const btn = document.getElementById('save-plan-btn');
+            const feedback = document.getElementById('plan-feedback');
+            feedback.classList.add('hidden');
+
+            const title = document.getElementById('plan-title').value.trim();
+            const classId = document.getElementById('plan-class').value || null;
+            const lessonDate = document.getElementById('plan-date').value || null;
+            const content = document.getElementById('plan-content').value.trim();
+
+            btn.disabled = true;
+            btn.textContent = 'Salvando...';
+
+            const { error } = await supabaseClient.from('lesson_plans').insert([{
+                academy_id: currentAcademyId,
+                class_id: classId,
+                title,
+                lesson_date: lessonDate,
+                content,
+                created_by: currentMembershipId
+            }]);
+
+            btn.disabled = false;
+            btn.textContent = '📋 Salvar Plano de Aula';
+
+            if (error) {
+                feedback.textContent = 'Erro ao salvar plano de aula: ' + error.message;
+                feedback.className = 'text-xs p-3 rounded-lg bg-red-50 text-red-700 border border-red-200';
+                feedback.classList.remove('hidden');
+                return;
+            }
+
+            document.getElementById('plan-form').reset();
+            document.getElementById('plan-date').value = getTodayISO();
+            feedback.textContent = 'Plano de aula salvo com sucesso!';
+            feedback.className = 'text-xs p-3 rounded-lg bg-emerald-50 text-emerald-700 border border-emerald-200';
+            feedback.classList.remove('hidden');
+
+            await loadLessonPlans();
+        });
+
+        async function loadLessonPlans() {
+            const listEl = document.getElementById('plans-list');
+            const { data, error } = await supabaseClient
+                .from('lesson_plans')
+                .select('*, classes(name)')
+                .eq('academy_id', currentAcademyId)
+                .order('lesson_date', { ascending: false, nullsFirst: false })
+                .order('created_at', { ascending: false });
+
+            if (error) {
+                listEl.innerHTML = `<p class="p-6 text-sm text-red-600">Erro ao carregar planos: ${escapeHtml(error.message)}</p>`;
+                return;
+            }
+
+            if (!data || data.length === 0) {
+                listEl.innerHTML = `<p class="p-8 text-sm text-slate-400 text-center">Nenhum plano de aula cadastrado ainda.</p>`;
+                return;
+            }
+
+            listEl.innerHTML = data.map(p => `
+        <div class="p-5 space-y-2 hover:bg-slate-50 transition">
+          <div class="flex items-start justify-between gap-2">
+            <div>
+              <h3 class="font-bold text-slate-900 text-sm">${escapeHtml(p.title)}</h3>
+              <p class="text-xs text-slate-500 mt-0.5">
+                🥋 ${escapeHtml(p.classes?.name || 'Todas as turmas')}
+                ${p.lesson_date ? ' • 📅 ' + formatDateBR(p.lesson_date) : ''}
+              </p>
+            </div>
+            <button onclick="deleteLessonPlan('${p.id}')" class="text-xs text-red-500 hover:underline cursor-pointer">Excluir</button>
+          </div>
+          <pre class="text-xs text-slate-700 bg-slate-50 p-3 rounded-lg border border-slate-200 whitespace-pre-wrap font-sans leading-relaxed">${escapeHtml(p.content)}</pre>
+        </div>
+      `).join('');
+        }
+
+        async function deleteLessonPlan(planId) {
+            if (!confirm('Deseja excluir este plano de aula?')) return;
+            const { error } = await supabaseClient
+                .from('lesson_plans')
+                .delete()
+                .eq('id', planId)
+                .eq('academy_id', currentAcademyId);
+
+            if (error) {
+                alert('Erro ao excluir plano: ' + error.message);
+                return;
+            }
+            await loadLessonPlans();
+        }
+
+        function escapeHtml(str) {
+            if (!str) return '';
+            return String(str)
+                .replace(/&/g, '&amp;')
+                .replace(/</g, '&lt;')
+                .replace(/>/g, '&gt;')
+                .replace(/"/g, '&quot;');
+        }
+
+        function animateStat(id, value) {
+            const el = document.getElementById(id);
+            if (!el) return;
+            el.textContent = value;
+            el.classList.remove('stat-animate');
+            void el.offsetWidth;
+            el.classList.add('stat-animate');
+        }
+
+        function showTab(tabName) {
+            document.querySelectorAll('main > section').forEach(sec => sec.classList.add('hidden'));
+            document.getElementById('tab-' + tabName).classList.remove('hidden');
+
+            document.querySelectorAll('.nav-item').forEach(btn => {
+                btn.classList.remove('bg-amber-600', 'text-white');
+                btn.classList.add('text-slate-300');
+            });
+            const activeBtn = document.getElementById('nav-' + tabName);
+            activeBtn.classList.add('bg-amber-600', 'text-white');
+            activeBtn.classList.remove('text-slate-300');
+        }
+
+        async function handleLogout() {
+            if (supabaseClient) await supabaseClient.auth.signOut();
+            appScreen.classList.add('hidden');
+            loginScreen.classList.remove('hidden');
+        }
+        document.getElementById('logout-btn').addEventListener('click', handleLogout);
+        document.getElementById('logout-btn-mobile').addEventListener('click', handleLogout);
+
+        function showError(msg) {
+            loginError.textContent = msg;
+            loginError.classList.remove('hidden');
+        }
+
+        if (new URLSearchParams(window.location.search).has('preview')) {
+            enterPreviewMode();
+        } else {
+            checkSession();
+        }
+    </script>
+</body>
+
+</html>
